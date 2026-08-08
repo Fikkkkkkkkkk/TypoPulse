@@ -2,7 +2,7 @@ import os
 from flask import Flask
 from dotenv import load_dotenv
 from sqlalchemy import text
-from app.extensions import db, login_manager
+from app.core.extensions import db, login_manager
 
 load_dotenv()
 
@@ -18,23 +18,29 @@ def create_app():
     db.init_app(app)
     
     # Login Configuration
-    login_manager.login_view = 'auth.login'  # Points to Blueprint route
+    login_manager.login_view = 'auth.login'  # Points to auth.login Blueprint route
     login_manager.login_message_category = 'info'
     login_manager.init_app(app)
     
     # Register user loader callback
-    from app.models import User
+    from app.core.models import User
     
     @login_manager.user_loader
     def load_user(user_id):
         return User.query.get(int(user_id))
         
-    # Import and register blueprints
-    from app.auth import auth_bp
-    from app.main import main_bp
+    # Import and register blueprints from routes folder
+    from app.routes.index import index_bp
+    from app.routes.dashboard import dashboard_bp
+    from app.routes.auth import auth_bp
+    from app.routes.profile import profile_bp
+    from app.routes.settings import settings_bp
     
+    app.register_blueprint(index_bp)
+    app.register_blueprint(dashboard_bp)
     app.register_blueprint(auth_bp)
-    app.register_blueprint(main_bp)
+    app.register_blueprint(profile_bp)
+    app.register_blueprint(settings_bp)
     
     # Ensure tables are created inside application context
     with app.app_context():

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Preferences - TypoPulse{% endblock %}
+
+{% block head %}
+<!-- Custom styles for profile settings -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-8 py-4">
+
+    <!-- Main Settings Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Left Sidebar Navigation -->
+        <div class="lg:col-span-1 space-y-4 lg:sticky lg:top-24 self-start">
+            <div class="glass-panel p-4 rounded-2xl border border-white/5 space-y-4">
+                <!-- Sidebar Page Title -->
+                <div class="pb-3 border-b border-white/5 px-3">
+                    <h2 class="text-xs font-mono font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-brand-accent"></i>Account Settings
+                    </h2>
+                </div>
+                <!-- Group 1: Account -->
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-brand-textMuted px-3 mb-2.5">Account</span>
+                    <div class="space-y-1">
+                        <a href="#account-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-user-gear text-sm w-4 text-center"></i>
+                            <span>Profile Details</span>
+                        </a>
+                        <a href="#password-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-key text-sm w-4 text-center"></i>
+                            <span>Change Password</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Group 2: Safety & Data -->
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-brand-textMuted px-3 mb-2.5">Safety & Data</span>
+                    <div class="space-y-1">
+                        <a href="#danger-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-triangle-exclamation text-sm w-4 text-center"></i>
+                            <span>Danger Zone</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-panel p-4 rounded-2xl border border-white/5 text-center text-xs text-brand-textMuted space-y-1.5">
+                <i class="fa-solid fa-circle-question text-brand-accent text-sm animate-pulse"></i>
+                <span class="block font-semibold text-white">Keyboard Shortcuts</span>
+                <span class="block text-[10px]">Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white text-[9px] border border-white/10">Esc</kbd> on this page to quickly return to your test.</span>
+            </div>
+        </div>
+
+        <!-- Right Main Content Panel -->
+        <div class="lg:col-span-3 space-y-6">
+            
+            <!-- Profile Details Section -->
+            <div id="account-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear"></i>profile details
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">view and update your personal account information.</p>
+                
+                <div class="flex flex-col md:flex-row gap-6 items-start">
+                    <!-- Left Avatar Box -->
+                    <div class="flex-shrink-0 flex flex-col items-center gap-4 bg-[#161626]/40 border border-white/5 p-5 rounded-2xl w-full md:w-48 text-center relative group">
+                        <!-- Avatar Form -->
+                        <form id="avatar-form" method="POST" action="{{ url_for('profile.upload_avatar') }}" enctype="multipart/form-data" class="w-full flex flex-col items-center gap-3">
+                            <input type="file" name="avatar" id="avatar-input" class="hidden" accept="image/png, image/jpeg, image/jpg, image/gif">
+                            
+                            <div id="avatar-click-zone" class="w-24 h-24 rounded-full flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-brand-accent/25 border border-white/10 select-none overflow-hidden relative cursor-pointer group">
+                                {% if current_user.avatar %}
+                                    <img id="avatar-preview-img" src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-300">
+                                {% else %}
+                                    <div id="avatar-placeholder" class="w-full h-full flex items-center justify-center theme-accent-bg">
+                                        {{ current_user.username[0]|upper if current_user.username else '?' }}
+                                    </div>
+                                    <img id="avatar-preview-img" class="w-full h-full object-cover hidden">
+                                {% endif %}
+                                
+                                <!-- Hover Overlay with Camera Icon -->
+                                <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <i class="fa-solid fa-camera text-lg text-white/90"></i>
+                                    <span class="text-[10px] uppercase tracking-wider text-white/80 font-bold mt-1">Choose</span>
+                                </div>
+                            </div>
+
+                            <!-- Save Photo Button (hidden by default, shown when file selected) -->
+                            <button type="submit" id="avatar-save-btn" class="hidden w-full py-2 rounded-xl theme-accent-btn font-semibold text-xs cursor-pointer">
+                                Save Photo
+                            </button>
+                        </form>
+                        
+                        <div class="w-full">
+                            <span class="block text-xs font-semibold text-white truncate w-full px-1">{{ current_user.username }}</span>
+                            <span class="block text-[9px] text-brand-textMuted uppercase tracking-widest mt-0.5">registered</span>
+                            
+                            <!-- Remove photo button (conditionally hidden) -->
+                            <form id="avatar-remove-form" method="POST" action="{{ url_for('profile.remove_avatar') }}" class="{% if not current_user.avatar %}hidden{% endif %} mt-2 pt-2 border-t border-white/5 w-full text-center">
+                                <button type="submit" class="text-[10px] font-semibold text-red-400 hover:text-red-300 transition-colors bg-transparent border-none cursor-pointer p-0">
+                                    Remove Photo
+                                </button>
+                            </form>
+                            
+                            <!-- Cancel Selection button (shown only when a new file is chosen) -->
+                            <button id="avatar-cancel-btn" class="hidden mt-2 pt-2 border-t border-white/5 text-[10px] font-semibold text-brand-textMuted hover:text-white transition-colors bg-transparent border-none cursor-pointer p-0 w-full text-center">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Fields Box with split forms -->
+                    <div class="flex-grow w-full space-y-6">
+                        <!-- Form 1: Username -->
+                        <form id="username-form" method="POST" action="{{ url_for('profile.update_profile') }}" class="w-full">
+                            <div>
+                                <label for="profile_username" class="block text-xs font-semibold uppercase tracking-wider text-brand-textMuted mb-2">Username</label>
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <div class="relative flex-grow">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-textMuted">
+                                            <i class="fa-regular fa-user"></i>
+                                        </span>
+                                        <input type="text" name="username" id="profile_username" required value="{{ current_user.username }}"
+                                            class="w-full bg-[#161626]/60 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
+                                    </div>
+                                    <button type="submit" class="w-full sm:w-44 flex items-center justify-center py-3 rounded-2xl theme-accent-btn font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs whitespace-nowrap">
+                                        <i class="fa-regular fa-floppy-disk mr-2"></i>Update Username
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <!-- Form 2: Email -->
+                        <form id="email-form" method="POST" action="{{ url_for('profile.update_profile') }}" class="w-full">
+                            <div>
+                                <label for="profile_email" class="block text-xs font-semibold uppercase tracking-wider text-brand-textMuted mb-2">Email Address</label>
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <div class="relative flex-grow">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-textMuted">
+                                            <i class="fa-regular fa-envelope"></i>
+                                        </span>
+                                        <input type="email" name="email" id="profile_email" required value="{{ current_user.email }}"
+                                            class="w-full bg-[#161626]/60 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
+                                    </div>
+                                    <button type="submit" class="w-full sm:w-44 flex items-center justify-center py-3 rounded-2xl theme-accent-btn font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs whitespace-nowrap">
+                                        <i class="fa-regular fa-floppy-disk mr-2"></i>Update Email
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change Password Section -->
+            <div id="password-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-key"></i>change password
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">update your account security password.</p>
+                
+                <form id="password-form" method="POST" action="{{ url_for('profile.change_password') }}" class="space-y-5 w-full">
+                    <div>
+                        <label for="current_password" class="block text-xs font-semibold uppercase tracking-wider text-brand-textMuted mb-2">Current Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-textMuted">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" name="current_password" id="current_password" required placeholder="••••••••"
+                                class="w-full bg-[#161626]/60 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="new_password" class="block text-xs font-semibold uppercase tracking-wider text-brand-textMuted mb-2">New Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-textMuted">
+                                <i class="fa-solid fa-key"></i>
+                            </span>
+                            <input type="password" name="new_password" id="new_password" required placeholder="••••••••"
+                                class="w-full bg-[#161626]/60 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="confirm_password" class="block text-xs font-semibold uppercase tracking-wider text-brand-textMuted mb-2">Confirm Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brand-textMuted">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </span>
+                            <input type="password" name="confirm_password" id="confirm_password" required placeholder="••••••••"
+                                class="w-full bg-[#161626]/60 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="px-6 py-3 rounded-2xl theme-accent-btn font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs">
+                            <i class="fa-solid fa-lock-open mr-2"></i>Change Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Danger Zone Section -->
+            <div id="danger-section" class="glass-panel p-6 rounded-2xl border border-red-500/10 bg-red-500/[0.01]">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-red-400 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i>danger zone
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">permanent and irreversible actions to your user account and statistics history.</p>
+                
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-red-500/[0.02] border border-red-500/5">
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Clear Typing Statistics History</h4>
+                            <p class="text-xs text-brand-textMuted">Wipe all your past speed test scores. This cannot be undone.</p>
+                        </div>
+                        <form id="clear-history-form" method="POST" action="{{ url_for('profile.clear_history') }}">
+                            <button type="submit" class="danger-btn px-4 py-2.5 rounded-xl text-xs font-semibold border border-red-500/25 hover:border-red-500 text-red-400 hover:bg-red-500/10 active:scale-95 transition-all cursor-pointer whitespace-nowrap" data-confirm-text="Click again to Confirm Wiping History" data-wait-text="Think again...">
+                                <span class="btn-text">Clear Typing History</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-red-500/[0.02] border border-red-500/5">
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Delete User Account</h4>
+                            <p class="text-xs text-brand-textMuted">Permanently delete your profile and database record. Everything will be lost.</p>
+                        </div>
+                        <form id="delete-account-form" method="POST" action="{{ url_for('profile.delete_account') }}">
+                            <button type="submit" class="danger-btn danger-btn-filled px-4 py-2.5 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-500 text-white active:scale-95 transition-all cursor-pointer whitespace-nowrap" data-confirm-text="Confirm Permanent Deletion" data-wait-text="This is permanent...">
+                                <span class="btn-text">Delete Account</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.profileConfig = {
+        originalHasAvatar: {% if current_user.avatar %}true{% else %}false{% endif %},
+        indexUrl: "{{ url_for('index.index') }}"
+    };
+</script>
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

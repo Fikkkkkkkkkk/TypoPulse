@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Preferences - TypoPulse{% endblock %}
+
+{% block head %}
+<!-- Custom styles for settings page -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="space-y-8 py-4">
+
+    <!-- Main Settings Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Left Sidebar Navigation -->
+        <div class="lg:col-span-1 space-y-4 lg:sticky lg:top-24 self-start">
+            <div class="glass-panel p-4 rounded-2xl border border-white/5 space-y-4">
+                <!-- Sidebar Page Title -->
+                <div class="pb-3 border-b border-white/5 px-3">
+                    <h2 class="text-xs font-mono font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-brand-accent"></i>Preferences
+                    </h2>
+                </div>
+                <!-- Group 1: Test Behavior -->
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-brand-textMuted px-3 mb-2.5">test behavior</span>
+                    <div class="space-y-1">
+                        <a href="#caret-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-i-cursor text-sm w-4 text-center"></i>
+                            <span>Caret Style</span>
+                        </a>
+                        <a href="#font-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-font text-sm w-4 text-center"></i>
+                            <span>Font Style</span>
+                        </a>
+                        <a href="#sound-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-volume-high text-sm w-4 text-center"></i>
+                            <span>Keystroke Audio</span>
+                        </a>
+                        <a href="#spacing-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-arrows-left-right text-sm w-4 text-center"></i>
+                            <span>Word Spacing</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Group 2: System Settings -->
+                <div>
+                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-brand-textMuted px-3 mb-2.5">system settings</span>
+                    <div class="space-y-1">
+                        <a href="#theme-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-palette text-sm w-4 text-center"></i>
+                            <span>Theme</span>
+                        </a>
+                        <a href="#danger-section" class="sidebar-link flex items-center space-x-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-brand-textMuted hover:text-white hover:bg-white/5 transition-all">
+                            <i class="fa-solid fa-triangle-exclamation text-sm w-4 text-center"></i>
+                            <span>Danger Zone</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-panel p-4 rounded-2xl border border-white/5 text-center text-xs text-brand-textMuted space-y-1.5">
+                <i class="fa-solid fa-circle-question text-brand-accent text-sm animate-pulse"></i>
+                <span class="block font-semibold text-white">Keyboard Shortcuts</span>
+                <span class="block text-[10px]">Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white text-[9px] border border-white/10">Esc</kbd> on this page to quickly return to your test.</span>
+            </div>
+        </div>
+
+        <!-- Right Main Content Panel -->
+        <div class="lg:col-span-3 space-y-6">
+            
+            <!-- ======================================= -->
+            <!-- CATEGORY: TEST BEHAVIOR                 -->
+            <!-- ======================================= -->
+
+            <!-- Caret Style Settings Section -->
+            <div id="caret-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <!-- Header with Title & Right-Aligned Live Preview -->
+                <div class="flex justify-between items-center border-b border-white/5 pb-4 mb-4">
+                    <div>
+                        <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight flex items-center gap-2">
+                            <i class="fa-solid fa-i-cursor"></i>caret style
+                        </h3>
+                    </div>
+                    <!-- Small Capsule Preview -->
+                    <div class="px-3.5 py-1.5 bg-[#0b0b11]/30 border border-white/5 rounded-xl flex items-center h-9 select-none overflow-hidden relative">
+                        <div class="relative text-sm">
+                            <!-- Caret Preview Cursor -->
+                            <div id="caret-preview-cursor" class="absolute w-[2px] bg-brand-accent blinking" style="left: 0; top: 0; height: 20px;"></div>
+                            <!-- Caret Preview Text (cursor on letter 'a') -->
+                            <div class="caret-preview-text text-brand-text font-normal opacity-95 transition-all select-none" id="caret-preview-text-el" style="font-family: var(--font-typing);">
+                                <span class="caret-preview-letter text-brand-accent">c</span><span class="caret-preview-letter">a</span><span class="caret-preview-letter">r</span><span class="caret-preview-letter">e</span><span class="caret-preview-letter">t</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-brand-textMuted mb-6">choose the cursor layout shape rendered over active typing letters.</p>
+                
+                <div class="flex flex-wrap gap-2.5">
+                    <button class="caret-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-caret="line">Line</button>
+                    <button class="caret-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-caret="block">Block</button>
+                    <button class="caret-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-caret="underline">Underline</button>
+                    <button class="caret-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-caret="off">Hidden</button>
+                </div>
+            </div>
+
+            <!-- Font Style Settings Section -->
+            <div id="font-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <!-- Header with Title & Right-Aligned Live Preview -->
+                <div class="flex justify-between items-center border-b border-white/5 pb-4 mb-4">
+                    <div>
+                        <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight flex items-center gap-2">
+                            <i class="fa-solid fa-font"></i>font style
+                        </h3>
+                    </div>
+                    <!-- Small Capsule Preview -->
+                    <div class="px-4 py-1.5 bg-[#0b0b11]/30 border border-white/5 rounded-xl flex items-center h-9 select-none">
+                        <div class="text-brand-text text-sm font-normal opacity-95 transition-all select-none" id="font-preview-text-el" style="font-family: var(--font-typing);">
+                            AaBbCc 123
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-brand-textMuted mb-6">choose the typeface used for rendering words in the typing test area.</p>
+                
+                <!-- Dynamically Generated Font Grid -->
+                <div id="fonts-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                    <!-- Javascript will dynamically inject buttons here -->
+                </div>
+            </div>
+
+            <!-- Keystroke Audio Settings Section -->
+            <div id="sound-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-volume-high"></i>keystroke audio
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">enable tactile mechanical keyboard audio synth sounds on letter keypresses.</p>
+                
+                <div class="flex flex-wrap gap-2.5">
+                    <button class="sound-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-sound="false">Muted (Off)</button>
+                    <button class="sound-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-sound="true">Synthesizer (On)</button>
+                </div>
+            </div>
+
+            <!-- Keystroke Visualizer Settings Section -->
+            <div id="visualizer-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-keyboard"></i>keystroke visualizer
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">display a real-time responsive keyboard visualizer below the test screen showing which keys are pressed.</p>
+                
+                <div class="flex flex-wrap gap-2.5">
+                    <button class="visualizer-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-visualizer="false">Hidden (Off)</button>
+                    <button class="visualizer-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-visualizer="true">Visible (On)</button>
+                </div>
+            </div>
+
+            <!-- Word Spacing Settings Section -->
+            <div id="spacing-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <!-- Header with Title & Right-Aligned Live Preview -->
+                <div class="flex justify-between items-center border-b border-white/5 pb-4 mb-4">
+                    <div>
+                        <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight flex items-center gap-2">
+                            <i class="fa-solid fa-arrows-left-right"></i>word spacing
+                        </h3>
+                    </div>
+                    <!-- Small Capsule Preview -->
+                    <div class="px-3.5 py-1.5 bg-[#0b0b11]/30 border border-white/5 rounded-xl flex items-center h-9 select-none overflow-hidden relative">
+                        <div class="text-xs flex items-center font-mono animate-fade-in" id="spacing-preview-box">
+                            <span class="text-brand-accent">word</span>
+                            <span id="spacing-preview-gap" class="inline-block bg-brand-accent/25 border-l border-r border-brand-accent/40" style="width: 8px; height: 12px; margin: 0 4px;"></span>
+                            <span class="text-brand-text">space</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-brand-textMuted mb-6">choose the spacing distance size separating words in the typing test display container.</p>
+                
+                <div class="flex flex-wrap gap-2.5">
+                    <button class="spacing-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-spacing="compact">Compact</button>
+                    <button class="spacing-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-spacing="normal">Normal</button>
+                    <button class="spacing-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-spacing="wide">Wide</button>
+                    <button class="spacing-pill px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer" data-spacing="extra-wide">Extra Wide</button>
+                </div>
+            </div>
+
+            <!-- ======================================= -->
+            <!-- CATEGORY: SYSTEM SETTINGS               -->
+            <!-- ======================================= -->
+
+            <!-- Theme Settings Section -->
+            <div id="theme-section" class="glass-panel p-6 rounded-2xl border border-white/5">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-brand-accentLight mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-palette"></i>theme
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">choose from 20 premium, hand-crafted design themes suited for every lighting and contrast preference.</p>
+                
+                <!-- Curated Themes Grid -->
+                <div id="themes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5">
+                    <!-- Javascript will dynamically inject buttons here -->
+                </div>
+            </div>
+
+            <!-- Danger Zone Section -->
+            <div id="danger-section" class="glass-panel p-6 rounded-2xl border border-red-500/10 bg-red-500/[0.01]">
+                <h3 class="text-xs font-mono uppercase tracking-widest text-red-400 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i>danger zone
+                </h3>
+                <p class="text-xs text-brand-textMuted mb-6">permanent actions to clear application state.</p>
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-red-500/[0.02] border border-red-500/5">
+                    <div>
+                        <h4 class="text-sm font-semibold text-white">Reset Local Preferences</h4>
+                        <p class="text-xs text-brand-textMuted">Reset your theme, sound options, spacing, caret style, and font to defaults.</p>
+                    </div>
+                    <form id="reset-prefs-form" class="flex-shrink-0">
+                        <button type="submit" id="reset-prefs-btn" class="danger-btn px-4 py-2.5 rounded-xl text-xs font-semibold border border-red-500/25 hover:border-red-500 text-red-400 hover:bg-red-500/10 active:scale-95 transition-all cursor-pointer whitespace-nowrap" data-confirm-text="Click again to Confirm Reset" data-wait-text="Think again...">
+                            <span class="btn-text">Reset Preferences to Default</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.settingsConfig = {
+        indexUrl: "{{ url_for('index.index') }}"
+    };
+</script>
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

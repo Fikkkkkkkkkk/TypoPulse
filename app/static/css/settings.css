@@ -1,0 +1,111 @@
+/* Caret Preview Animations */
+#caret-preview-cursor.blinking {
+    animation: caretBlink 1s infinite;
+}
+#caret-preview-cursor.caret-block {
+    opacity: 0.35;
+    box-shadow: none;
+    border-radius: 1px;
+}
+#caret-preview-cursor.caret-underline {
+    box-shadow: 0 0 5px var(--color-accent);
+}
+.caret-preview-letter {
+    position: relative;
+    display: inline-block;
+}
+@keyframes caretBlink {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+}
+
+/* Danger confirmation button animations */
+.danger-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+/* Progress bar overlay inside button background */
+.danger-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-color: rgba(239, 68, 68, 0.25);
+    transform: scaleX(0);
+    transform-origin: left;
+    z-index: 0;
+    pointer-events: none;
+    transition: none;
+}
+
+/* 5 seconds wait fills the progress bar */
+.danger-btn.waiting::after {
+    transform: scaleX(1);
+    transition: transform 5s linear;
+}
+
+/* 3 seconds countdown drains the progress bar */
+.danger-btn.confirm-ready::after {
+    transform: scaleX(0);
+    transition: transform 3s linear;
+    background-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+.danger-btn.waiting {
+    background-color: rgba(239, 68, 68, 0.05) !important;
+    border-color: rgba(239, 68, 68, 0.4) !important;
+    color: rgb(248, 113, 113) !important;
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.danger-btn.confirm-ready {
+    background-color: rgba(239, 68, 68, 0.2) !important;
+    border-color: rgb(239, 68, 68) !important;
+    color: white !important;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.6) !important;
+    animation: pulseReady 1.2s infinite;
+}
+
+/* Silenced / disabled grey styling for resetting / late state */
+.danger-btn.too-late {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+    border-color: rgba(255, 255, 255, 0.05) !important;
+    color: #9ca3af !important;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none !important;
+    animation: none !important;
+    opacity: 0.5;
+}
+
+@keyframes pulseReady {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+}
+
+.btn-text {
+    display: inline-block;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    position: relative;
+    z-index: 2;
+}
+.btn-text.fade-out {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+.btn-text.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Custom sound pill/theme settings grid adjustments */
+.sound-pill, .caret-pill, .spacing-pill, .visualizer-pill {
+    transition: all 0.2s ease;
+}

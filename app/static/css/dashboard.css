@@ -1,0 +1,38 @@
+.tooltip-custom {
+    position: relative;
+    cursor: help;
+}
+.tooltip-custom::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: rgba(15, 15, 15, 0.95);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-family: monospace;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.15s ease-in-out;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+.tooltip-custom:hover {
+    z-index: 50;
+}
+.tooltip-custom:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+/* Heatmap styling */
+.heatmap-cell-legend {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
