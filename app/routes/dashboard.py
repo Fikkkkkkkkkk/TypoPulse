@@ -29,9 +29,12 @@ def dashboard():
     test_started = current_user.started_tests
     
     total_seconds = sum(r.duration for r in results)
-    minutes = total_seconds // 60
-    seconds = total_seconds % 60
-    test_time_str = f"{minutes}m {seconds}s" if minutes > 0 else f"{seconds}s"
+    minutes, seconds = divmod(total_seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    if hours:
+        test_time_str = f"{hours}h {minutes}m"
+    else:
+        test_time_str = f"{minutes}m {seconds}s" if minutes else f"{seconds}s"
     
     # Personal bests for the standard tests (no punctuation or numbers)
     pbs = {}

@@ -1,8 +1,8 @@
 // Run with: node --test tests/js/scoring.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const Scoring = require('../../app/static/js/scoring.js');
-const KeyStats = require('../../app/static/js/keystats.js');
+const Scoring = require('../../app/static/js/lib/scoring.js');
+const KeyStats = require('../../app/static/js/lib/keystats.js');
 
 test('tallies the letters of one word', () => {
     assert.deepStrictEqual(Scoring.tallyWord('cat', 'cat'), { correct: 3, incorrect: 0, extra: 0, missed: 0 });

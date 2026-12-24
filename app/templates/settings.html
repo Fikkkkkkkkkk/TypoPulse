@@ -5,6 +5,7 @@
 {% block head %}
 <!-- Custom styles for settings page -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/confirm-button.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -89,7 +90,7 @@
                             <!-- Caret Preview Cursor -->
                             <div id="caret-preview-cursor" class="absolute w-[2px] bg-brand-accent blinking" style="left: 0; top: 0; height: 20px;"></div>
                             <!-- Caret Preview Text (cursor on letter 'a') -->
-                            <div class="caret-preview-text text-brand-text font-normal opacity-95 transition-all select-none" id="caret-preview-text-el" style="font-family: var(--font-typing);">
+                            <div class="text-brand-text font-normal opacity-95 transition-all select-none" id="caret-preview-text-el" style="font-family: var(--font-typing);">
                                 <span class="caret-preview-letter text-brand-accent">c</span><span class="caret-preview-letter">a</span><span class="caret-preview-letter">r</span><span class="caret-preview-letter">e</span><span class="caret-preview-letter">t</span>
                             </div>
                         </div>
@@ -168,7 +169,7 @@
                     </div>
                     <!-- Small Capsule Preview -->
                     <div class="px-3.5 py-1.5 bg-black/20 border border-white/5 rounded-xl flex items-center h-9 select-none overflow-hidden relative">
-                        <div class="text-xs flex items-center font-mono animate-fade-in" id="spacing-preview-box">
+                        <div class="text-xs flex items-center font-mono">
                             <span class="text-brand-accent">word</span>
                             <span id="spacing-preview-gap" class="inline-block bg-brand-accent/25 border-l border-r border-brand-accent/40" style="width: 8px; height: 12px; margin: 0 4px;"></span>
                             <span class="text-brand-text">space</span>
@@ -216,7 +217,7 @@
                         <p class="text-xs text-brand-textMuted">Reset your theme, sound options, spacing, caret style, and font to defaults.</p>
                     </div>
                     <form id="reset-prefs-form" class="flex-shrink-0">
-                        <button type="submit" id="reset-prefs-btn" class="danger-btn px-4 py-2.5 rounded-xl text-xs font-semibold border border-red-500/25 hover:border-red-500 text-red-400 hover:bg-red-500/10 active:scale-95 transition-all cursor-pointer whitespace-nowrap" data-confirm-text="Click again to Confirm Reset" data-wait-text="Think again...">
+                        <button type="submit" class="danger-btn px-4 py-2.5 rounded-xl text-xs font-semibold border border-red-500/25 hover:border-red-500 text-red-400 hover:bg-red-500/10 active:scale-95 transition-all cursor-pointer whitespace-nowrap" data-confirm-text="Click again to Confirm Reset" data-wait-text="Think again...">
                             <span class="btn-text">Reset Preferences to Default</span>
                         </button>
                     </form>
@@ -234,5 +235,6 @@
         indexUrl: "{{ url_for('index.index') }}"
     };
 </script>
-<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/confirm-button.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/settings.js') }}"></script>
 {% endblock %}

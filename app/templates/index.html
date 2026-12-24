@@ -73,7 +73,7 @@
 
     <!-- Keystroke Visualizer -->
     <div id="keyboard-visualizer" class="w-full max-w-2xl mx-auto mt-4 hidden select-none transition-all duration-300 ">
-        {% include '_keyboard.html' %}
+        {% include 'partials/keyboard.html' %}
     </div>
 
     <!-- Results Display Panel (Initially Hidden, Frameless) -->
@@ -224,8 +224,8 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/scoring.js') }}"></script>
-<script src="{{ url_for('static', filename='js/keystats.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/scoring.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/keystats.js') }}"></script>
 <script>
     window.menuPages = {
         {% if current_user.is_authenticated %}
@@ -238,7 +238,7 @@
         'Preferences': {{ url_for('settings.settings')|tojson }}
     };
 </script>
-<script src="{{ url_for('static', filename='js/review.js') }}"></script>
-<script src="{{ url_for('static', filename='js/command-menu.js') }}"></script>
-<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/review.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/command-menu.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/index.js') }}"></script>
 {% endblock %}

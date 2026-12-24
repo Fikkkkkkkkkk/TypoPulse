@@ -4,7 +4,7 @@ import random
 from functools import lru_cache
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / 'static' / 'data'
+DATA_DIR = Path(__file__).resolve().parent.parent / 'data'
 
 
 @lru_cache(maxsize=None)

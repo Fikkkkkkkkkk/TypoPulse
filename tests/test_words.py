@@ -19,7 +19,8 @@ def test_plain_words():
 
 def test_punctuation_and_numbers():
     words = generate_words(300, punctuation=True, numbers=True)
-    assert words[0][0].isupper() or words[0][0].isdigit()
+    first = words[0].lstrip('"')[0]  # The first word may be in quotes
+    assert first.isupper() or first.isdigit()
     assert words[-1][-1] in '.?!'
     assert any(w.strip('.,;?!"').isdigit() for w in words)
 

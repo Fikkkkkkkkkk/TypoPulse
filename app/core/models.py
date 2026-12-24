@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -24,8 +25,24 @@ class User(db.Model, UserMixin):
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
+    @property
+    def password_fingerprint(self):
+        return hashlib.sha256(self.password_hash.encode()).hexdigest()[:16]
+
+    def get_id(self):
+        # Kept in the login cookie, so changing the password signs out every other device
+        return f'{self.id}-{self.password_fingerprint}'
+
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+class Attempt(db.Model):
+    """A failed login or a reset request, kept briefly to limit repeats."""
+    __tablename__ = 'attempts'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    key = db.Column(db.String(200), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False)
 
 class TestResult(db.Model):
     __tablename__ = 'test_results'
@@ -37,16 +54,6 @@ class TestResult(db.Model):
     duration = db.Column(db.Integer, nullable=False)  # in seconds
     mode = db.Column(db.String(20), nullable=False, default='time')
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
-
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'wpm': round(self.wpm, 1),
-            'accuracy': round(self.accuracy, 1),
-            'duration': self.duration,
-            'mode': self.mode,
-            'timestamp': self.timestamp.isoformat()
-        }
 
 class KeyStat(db.Model):
     """How well a user types one letter. Older tests count for less over time."""

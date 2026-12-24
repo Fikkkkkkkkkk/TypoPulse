@@ -1,0 +1,75 @@
+/* Theme colours, replaced by applyGlobalTheme */
+:root {
+    --color-bg: #1d1a26;
+    --color-panel: #272333ef;
+    --color-accent: #5ee6b8;
+    --color-success: #5ee6b8;
+    --color-error: #ff7a90;
+    --color-text: #ece8f5;
+    --color-muted: #a098b5;
+    --color-border: #ffffff0e;
+    --color-scroll-thumb: #ffffff18;
+    --font-typing: 'JetBrains Mono', monospace;
+    --word-spacing: 0.8em;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--color-scroll-thumb);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+}
+/* Flat panels */
+.glass-panel {
+    background: var(--color-panel);
+    border-color: transparent !important;
+}
+body {
+    overflow-x: clip;
+}
+.page-width {
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+}
+.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0.7rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.nav-link i {
+    transition: transform 0.15s ease;
+}
+.nav-link:hover {
+    background: var(--color-panel);
+    color: var(--color-text);
+}
+.nav-link:hover i {
+    transform: translateY(-2px);
+}
+.nav-link[aria-current] {
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    color: var(--color-accent);
+}
+footer a:hover {
+    color: var(--color-text);
+}

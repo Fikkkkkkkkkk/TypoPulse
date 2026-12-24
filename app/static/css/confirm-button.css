@@ -1,3 +1,4 @@
+/* Buttons that ask twice before doing something permanent */
 .danger-btn {
     position: relative;
     overflow: hidden;
@@ -114,24 +115,4 @@
 .btn-text.fade-in {
     opacity: 1;
     transform: translateY(0);
-}
-
-/* Theme-compatible accent styling */
-.theme-accent-btn {
-    background-color: var(--color-accent) !important;
-    color: var(--color-bg) !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.theme-accent-btn:hover:not(:disabled) {
-    filter: brightness(1.1) !important;
-}
-
-.theme-accent-btn:active:not(:disabled) {
-    opacity: 0.95;
-}
-
-.theme-accent-bg {
-    background-color: var(--color-accent) !important;
-    color: var(--color-bg) !important;
 }

@@ -152,7 +152,7 @@
             <div>
                 <p id="weak-keys-summary" class="text-xs text-brand-textMuted mb-4 text-center">Loading...</p>
                 <div id="weak-keys-keyboard">
-                    {% include '_keyboard.html' %}
+                    {% include 'partials/keyboard.html' %}
                 </div>
             </div>
             <!-- One letter's progress -->
@@ -257,8 +257,8 @@
 {% if total_tests > 0 %}
 <!-- ChartJS is already loaded in base.html if needed or here, but let's load dashboard.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="{{ url_for('static', filename='js/keystats.js') }}"></script>
-<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
-<script src="{{ url_for('static', filename='js/practice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/keystats.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/practice.js') }}"></script>
 {% endif %}
 {% endblock %}

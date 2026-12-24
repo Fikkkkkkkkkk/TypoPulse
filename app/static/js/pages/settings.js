@@ -10,9 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let audioCtx = null;
 
     // Load configs
-    const currentTheme = localStorage.getItem('typopulse-theme') || 'pulse';
     let currentCaret = localStorage.getItem('typopulse-caret') || 'line';
-    const currentFont = localStorage.getItem('typopulse-font') || 'jetbrains-mono';
     let currentSpacing = localStorage.getItem('typopulse-spacing') || 'normal';
     const soundOn = localStorage.getItem('typopulse-sound') === 'true';
     const visualizerOn = localStorage.getItem('typopulse-key-visualizer') === 'true';
@@ -25,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderThemesList() {
         themesGrid.innerHTML = '';
         
-        // GLOBAL_THEMES is declared globally in base.html
+        // GLOBAL_THEMES comes from lib/preferences.js
         Object.keys(GLOBAL_THEMES).forEach(themeId => {
             const theme = GLOBAL_THEMES[themeId];
             
@@ -47,9 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             
             btn.addEventListener('click', () => {
-                if (typeof applyGlobalTheme === 'function') {
-                    applyGlobalTheme(themeId);
-                }
+                applyGlobalTheme(themeId);
                 
                 // Clear other theme highlights
                 const allThemeButtons = themesGrid.querySelectorAll('button');
@@ -95,11 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             
             btn.addEventListener('click', () => {
-                if (typeof applyGlobalFont === 'function') {
-                    applyGlobalFont(fontId);
-                } else {
-                    localStorage.setItem('typopulse-font', fontId);
-                }
+                applyGlobalFont(fontId);
                 
                 // Clear other font highlights
                 const allFontButtons = fontsGrid.querySelectorAll('.font-pill');
@@ -181,11 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
     spacingButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             const spacingVal = btn.dataset.spacing;
-            if (typeof applyGlobalSpacing === 'function') {
-                applyGlobalSpacing(spacingVal);
-            } else {
-                localStorage.setItem('typopulse-spacing', spacingVal);
-            }
+            applyGlobalSpacing(spacingVal);
             setActivePill(spacingButtons, spacingVal, 'spacing');
             
             currentSpacing = spacingVal;
@@ -193,162 +181,17 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Forced cooling-off confirmation logic for danger zone buttons (local storage reset)
-    const dangerForms = document.querySelectorAll('#danger-section form');
-    dangerForms.forEach(form => {
-        const button = form.querySelector('button');
-        const span = button.querySelector('.btn-text');
-        const initialText = span.textContent;
-        const confirmText = button.dataset.confirmText || "Are you sure? Click again!";
-        const waitTextPrefix = button.dataset.waitText || "Wait...";
-        
-        let isWaiting = false;
-        let isReady = false;
-        let countdownInterval = null;
-        let readyInterval = null;
-        let readyTimeout = null;
-        
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            if (!isWaiting && !isReady) {
-                // First click: Start cooling period
-                isWaiting = true;
-                button.classList.add('waiting');
-                
-                let secondsLeft = 5;
-                
-                // Animate text out and in
-                span.classList.add('fade-out');
-                setTimeout(() => {
-                    span.textContent = `${waitTextPrefix} ${secondsLeft}s`;
-                    span.classList.remove('fade-out');
-                    span.classList.add('fade-in');
-                }, 200);
-                
-                // Countdown interval
-                countdownInterval = setInterval(() => {
-                    secondsLeft--;
-                    if (secondsLeft > 0) {
-                        span.textContent = `${waitTextPrefix} ${secondsLeft}s`;
-                    } else {
-                        clearInterval(countdownInterval);
-                        isWaiting = false;
-                        isReady = true;
-                        button.classList.remove('waiting');
-                        button.classList.add('confirm-ready');
-                        
-                        let confirmSecondsLeft = 3;
-                        
-                        // Change text to the second click action with countdown
-                        span.classList.remove('fade-in');
-                        span.classList.add('fade-out');
-                        setTimeout(() => {
-                            span.textContent = `${confirmText} (${confirmSecondsLeft}s)`;
-                            span.classList.remove('fade-out');
-                            span.classList.add('fade-in');
-                        }, 200);
-                        
-                        // 3-second countdown interval
-                        readyInterval = setInterval(() => {
-                            confirmSecondsLeft--;
-                            if (confirmSecondsLeft > 0) {
-                                span.textContent = `${confirmText} (${confirmSecondsLeft}s)`;
-                            } else {
-                                clearInterval(readyInterval);
-                            }
-                        }, 1000);
-                        
-                        // 3-second expiration timeout
-                        readyTimeout = setTimeout(() => {
-                            isReady = false;
-                            button.classList.remove('confirm-ready');
-                            button.classList.add('too-late');
-                            
-                            // Animate "Too late!" text
-                            span.classList.remove('fade-in');
-                            span.classList.add('fade-out');
-                            setTimeout(() => {
-                                span.textContent = "Too late! Resetting...";
-                                span.classList.remove('fade-out');
-                                span.classList.add('fade-in');
-                            }, 200);
-                            
-                            // Revert to initial state after 2 seconds
-                            setTimeout(() => {
-                                button.classList.remove('too-late');
-                                resetButton();
-                            }, 2000);
-                        }, 3000);
-                    }
-                }, 1000);
-            } else if (isWaiting) {
-                e.preventDefault();
-            } else if (isReady) {
-                // Second click: Confirm reset action
-                if (readyInterval) clearInterval(readyInterval);
-                if (readyTimeout) clearTimeout(readyTimeout);
-                
-                button.disabled = true;
-                button.classList.remove('confirm-ready');
-                span.textContent = "Resetting...";
-                
-                // Clear local storage preferences
-                localStorage.removeItem('typopulse-theme');
-                localStorage.removeItem('typopulse-caret');
-                localStorage.removeItem('typopulse-font');
-                localStorage.removeItem('typopulse-sound');
-                localStorage.removeItem('typopulse-spacing');
-                localStorage.removeItem('typopulse-key-visualizer');
-                localStorage.removeItem('typopulse-test-config');
-                
-                // Reload page after a brief delay
-                setTimeout(() => {
-                    window.location.reload();
-                }, 500);
-            }
-        });
-        
-        // Reset if user clicks anywhere else
-        document.addEventListener('click', (event) => {
-            if (!form.contains(event.target) && (isWaiting || isReady)) {
-                resetButton();
-            }
-        });
-        
-        function resetButton() {
-            isWaiting = false;
-            isReady = false;
-            if (countdownInterval) {
-                clearInterval(countdownInterval);
-                countdownInterval = null;
-            }
-            if (readyInterval) {
-                clearInterval(readyInterval);
-                readyInterval = null;
-            }
-            if (readyTimeout) {
-                clearTimeout(readyTimeout);
-                readyTimeout = null;
-            }
-            button.classList.remove('waiting', 'confirm-ready', 'too-late');
-            span.classList.remove('fade-in');
-            span.classList.add('fade-out');
-            
-            setTimeout(() => {
-                span.textContent = initialText;
-                span.classList.remove('fade-out');
-                span.classList.add('fade-in');
-            }, 200);
-        }
+    // Reset every preference (letter stats are kept)
+    setUpConfirmButton(document.getElementById('reset-prefs-form'), () => {
+        ['theme', 'caret', 'font', 'sound', 'spacing', 'key-visualizer', 'test-config']
+            .forEach(name => localStorage.removeItem(`typopulse-${name}`));
+        window.location.reload();
     });
 
     // Set active/inactive Tailwind classes dynamically
     function setActivePill(buttonGroup, activeValue, type) {
         buttonGroup.forEach(btn => {
-            const dataVal = type === 'caret' ? btn.dataset.caret : (type === 'sound' ? btn.dataset.sound : (type === 'font' ? btn.dataset.font : (type === 'visualizer' ? btn.dataset.visualizer : btn.dataset.spacing)));
-            
-            if (dataVal === activeValue) {
+            if (btn.dataset[type] === activeValue) {
                 btn.className = btn.className.split(' ').filter(c => !inactiveClasses.split(' ').includes(c)).join(' ');
                 activeClasses.split(' ').forEach(c => btn.classList.add(c));
             } else {

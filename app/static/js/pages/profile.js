@@ -134,175 +134,31 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Forced cooling-off confirmation logic for danger zone buttons (with AJAX submission)
-    const dangerForms = document.querySelectorAll('#danger-section form');
-    dangerForms.forEach(form => {
-        const button = form.querySelector('button');
-        const span = button.querySelector('.btn-text');
-        const initialText = span.textContent;
-        const confirmText = button.dataset.confirmText || "Are you sure? Click again!";
-        const waitTextPrefix = button.dataset.waitText || "Wait...";
-        
-        let isWaiting = false;
-        let isReady = false;
-        let countdownInterval = null;
-        let readyInterval = null;
-        let readyTimeout = null;
-        
-        form.addEventListener('submit', (e) => {
-            if (!isWaiting && !isReady) {
-                // First click: Start cooling period
-                e.preventDefault();
-                isWaiting = true;
-                button.classList.add('waiting');
-                
-                let secondsLeft = 5;
-                
-                // Animate text out and in
-                span.classList.add('fade-out');
-                setTimeout(() => {
-                    span.textContent = `${waitTextPrefix} ${secondsLeft}s`;
-                    span.classList.remove('fade-out');
-                    span.classList.add('fade-in');
-                }, 200);
-                
-                // Countdown interval
-                countdownInterval = setInterval(() => {
-                    secondsLeft--;
-                    if (secondsLeft > 0) {
-                        span.textContent = `${waitTextPrefix} ${secondsLeft}s`;
-                    } else {
-                        clearInterval(countdownInterval);
-                        isWaiting = false;
-                        isReady = true;
-                        button.classList.remove('waiting');
-                        button.classList.add('confirm-ready');
-                        
-                        let confirmSecondsLeft = 3;
-                        
-                        // Change text to the second click action with countdown
-                        span.classList.remove('fade-in');
-                        span.classList.add('fade-out');
-                        setTimeout(() => {
-                            span.textContent = `${confirmText} (${confirmSecondsLeft}s)`;
-                            span.classList.remove('fade-out');
-                            span.classList.add('fade-in');
-                        }, 200);
-                        
-                        // 3-second countdown interval
-                        readyInterval = setInterval(() => {
-                            confirmSecondsLeft--;
-                            if (confirmSecondsLeft > 0) {
-                                span.textContent = `${confirmText} (${confirmSecondsLeft}s)`;
-                            } else {
-                                clearInterval(readyInterval);
-                            }
-                        }, 1000);
-                        
-                        // 3-second expiration timeout
-                        readyTimeout = setTimeout(() => {
-                            isReady = false;
-                            button.classList.remove('confirm-ready');
-                            button.classList.add('too-late');
-                            
-                            // Animate "Too late!" text
-                            span.classList.remove('fade-in');
-                            span.classList.add('fade-out');
-                            setTimeout(() => {
-                                span.textContent = "Too late! Resetting...";
-                                span.classList.remove('fade-out');
-                                span.classList.add('fade-in');
-                            }, 200);
-                            
-                            // Revert to initial state after 2 seconds
-                            setTimeout(() => {
-                                button.classList.remove('too-late');
-                                resetButton();
-                            }, 2000);
-                        }, 3000);
-                    }
-                }, 1000);
-            } else if (isWaiting) {
-                // Prevent submission during waiting
-                e.preventDefault();
-            } else if (isReady) {
-                // Second click: Submit form via AJAX
-                e.preventDefault();
-                if (readyInterval) clearInterval(readyInterval);
-                if (readyTimeout) clearTimeout(readyTimeout);
-                
-                button.disabled = true;
-                button.classList.remove('confirm-ready');
-                const originalBtnText = span.textContent;
-                span.textContent = "Processing...";
-                
-                const action = form.getAttribute('action');
-                fetch(action, {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRFToken': window.csrfToken
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        showToast(data.message, 'success');
-                        if (action.includes('delete-account')) {
-                            setTimeout(() => {
-                                window.location.href = window.profileConfig.indexUrl;
-                            }, 1500);
-                        } else {
-                            resetButton();
-                        }
-                    } else {
-                        showToast(data.message || 'An error occurred.', 'error');
-                        button.disabled = false;
-                        span.textContent = originalBtnText;
-                        resetButton();
-                    }
-                })
-                .catch(err => {
-                    showToast('Network error.', 'error');
-                    button.disabled = false;
-                    span.textContent = originalBtnText;
-                    resetButton();
-                });
-            }
-        });
-        
-        // Reset if user clicks anywhere else
-        document.addEventListener('click', (event) => {
-            if (!form.contains(event.target) && (isWaiting || isReady)) {
-                resetButton();
-            }
-        });
-        
-        function resetButton() {
-            isWaiting = false;
-            isReady = false;
-            if (countdownInterval) {
-                clearInterval(countdownInterval);
-                countdownInterval = null;
-            }
-            if (readyInterval) {
-                clearInterval(readyInterval);
-                readyInterval = null;
-            }
-            if (readyTimeout) {
-                clearTimeout(readyTimeout);
-                readyTimeout = null;
-            }
-            button.classList.remove('waiting', 'confirm-ready', 'too-late');
-            span.classList.remove('fade-in');
-            span.classList.add('fade-out');
-            
-            setTimeout(() => {
-                span.textContent = initialText;
-                span.classList.remove('fade-out');
-                span.classList.add('fade-in');
-            }, 200);
+    // Danger zone
+    async function postDanger(form) {
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': window.csrfToken }
+            });
+            const data = await response.json();
+            const isDone = data.status === 'success';
+            showToast(data.message || 'An error occurred.', isDone ? 'success' : 'error');
+            return isDone;
+        } catch (err) {
+            showToast('Network error.', 'error');
+            return false;
         }
+    }
+
+    const clearHistoryForm = document.getElementById('clear-history-form');
+    setUpConfirmButton(clearHistoryForm, () => postDanger(clearHistoryForm));
+
+    const deleteAccountForm = document.getElementById('delete-account-form');
+    setUpConfirmButton(deleteAccountForm, async () => {
+        if (!await postDanger(deleteAccountForm)) return;
+        await new Promise(resolve => setTimeout(resolve, 1500)); // Time to read the message
+        window.location.href = window.profileConfig.indexUrl;
     });
 
     // Avatar trigger, instant local preview and AJAX save

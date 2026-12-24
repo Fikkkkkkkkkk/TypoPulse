@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Preferences - TypoPulse{% endblock %}
+{% block title %}Account Settings - TypoPulse{% endblock %}
 
 {% block head %}
-<!-- Custom styles for profile settings -->
-<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/confirm-button.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -76,7 +75,7 @@
                                 {% if current_user.avatar %}
                                     <img id="avatar-preview-img" src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-300">
                                 {% else %}
-                                    <div id="avatar-placeholder" class="w-full h-full flex items-center justify-center theme-accent-bg">
+                                    <div id="avatar-placeholder" class="w-full h-full flex items-center justify-center bg-brand-accent text-brand-bg">
                                         {{ current_user.username[0]|upper if current_user.username else '?' }}
                                     </div>
                                     <img id="avatar-preview-img" class="w-full h-full object-cover hidden">
@@ -90,7 +89,7 @@
                             </div>
 
                             <!-- Save Photo Button (hidden by default, shown when file selected) -->
-                            <button type="submit" id="avatar-save-btn" class="hidden w-full py-2 rounded-xl theme-accent-btn font-semibold text-xs cursor-pointer">
+                            <button type="submit" id="avatar-save-btn" class="hidden w-full py-2 rounded-xl bg-brand-accent text-brand-bg hover:opacity-90 font-semibold text-xs cursor-pointer">
                                 Save Photo
                             </button>
                         </form>
@@ -127,7 +126,7 @@
                                         <input type="text" name="username" id="profile_username" required value="{{ current_user.username }}"
                                             class="w-full bg-black/20 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
                                     </div>
-                                    <button type="submit" class="w-full sm:w-44 flex items-center justify-center py-3 rounded-2xl theme-accent-btn font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs whitespace-nowrap">
+                                    <button type="submit" class="w-full sm:w-44 flex items-center justify-center py-3 rounded-2xl bg-brand-accent text-brand-bg hover:opacity-90 font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs whitespace-nowrap">
                                         <i class="fa-regular fa-floppy-disk mr-2"></i>Update Username
                                     </button>
                                 </div>
@@ -146,7 +145,7 @@
                                         <input type="email" name="email" id="profile_email" required value="{{ current_user.email }}"
                                             class="w-full bg-black/20 border border-white/10 rounded-2xl py-3 pl-10 pr-4 text-sm text-white placeholder-brand-textMuted focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-all duration-200">
                                     </div>
-                                    <button type="submit" class="w-full sm:w-44 flex items-center justify-center py-3 rounded-2xl theme-accent-btn font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs whitespace-nowrap">
+                                    <button type="submit" class="w-full sm:w-44 flex items-center justify-center py-3 rounded-2xl bg-brand-accent text-brand-bg hover:opacity-90 font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs whitespace-nowrap">
                                         <i class="fa-regular fa-floppy-disk mr-2"></i>Update Email
                                     </button>
                                 </div>
@@ -196,7 +195,7 @@
                     </div>
                     
                     <div class="flex justify-end pt-2">
-                        <button type="submit" class="px-6 py-3 rounded-2xl theme-accent-btn font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs">
+                        <button type="submit" class="px-6 py-3 rounded-2xl bg-brand-accent text-brand-bg hover:opacity-90 font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer text-xs">
                             <i class="fa-solid fa-lock-open mr-2"></i>Change Password
                         </button>
                     </div>
@@ -249,5 +248,6 @@
         indexUrl: "{{ url_for('index.index') }}"
     };
 </script>
-<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lib/confirm-button.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/profile.js') }}"></script>
 {% endblock %}

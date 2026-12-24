@@ -1,7 +1,7 @@
 import os
 import time
 from flask import Blueprint, render_template, request, jsonify, current_app, url_for
-from flask_login import login_required, current_user, logout_user
+from flask_login import login_required, current_user, login_user, logout_user
 from app.core.extensions import db
 from app.core.models import KeyDay, KeyStat, PracticeDay, TestResult, User
 from app.core.validation import MAX_AVATAR_BYTES, check_email, check_password, image_extension
@@ -80,6 +80,8 @@ def change_password():
     try:
         current_user.set_password(new_password)
         db.session.commit()
+        # Other devices are signed out; keep this one signed in
+        login_user(current_user._get_current_object(), remember='remember_token' in request.cookies)
         return jsonify({'status': 'success', 'message': 'Password updated successfully!'})
     except Exception as e:
         db.session.rollback()
