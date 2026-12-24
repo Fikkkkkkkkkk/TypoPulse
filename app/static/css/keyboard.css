@@ -1,0 +1,31 @@
+/* Keystroke Visualizer Keycap Styling */
+.key-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    background-color: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    border-radius: 5px !important;
+    font-family: var(--font-typing, 'JetBrains Mono', monospace) !important;
+    font-size: 0.75rem !important;
+    color: var(--color-muted) !important;
+    text-transform: lowercase;
+    transition: background-color 0.1s ease-out, border-color 0.1s ease-out, color 0.1s ease-out, box-shadow 0.1s ease-out, transform 0.1s ease-out !important;
+}
+
+/* Weak-key heatmap: --heat is how weak the letter is */
+.key-cap.key-heat {
+    background-color: color-mix(in srgb, var(--color-error) var(--heat), rgba(255, 255, 255, 0.04)) !important;
+    color: var(--color-text) !important;
+}
+
+.key-cap.key-pressed {
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: var(--color-bg) !important;
+    box-shadow: 0 0 10px var(--color-accent) !important;
+    transform: scale(0.93) !important;
+    transition: none !important;
+}

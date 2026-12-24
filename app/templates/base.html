@@ -7,19 +7,20 @@
     <!-- Tailwind Play CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+        // color-mix lets classes such as bg-brand-accent/10 apply their opacity
+        const themeColor = name => `color-mix(in srgb, var(--color-${name}) calc(<alpha-value> * 100%), transparent)`;
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
                         brand: {
-                            bg: 'var(--color-bg)',
+                            bg: themeColor('bg'),
                             panel: 'var(--color-panel)',
-                            accent: 'var(--color-accent)',
-                            accentLight: 'var(--color-accent-light)',
-                            success: 'var(--color-success)',
-                            error: 'var(--color-error)',
-                            text: 'var(--color-text)',
-                            textMuted: 'var(--color-muted)'
+                            accent: themeColor('accent'),
+                            success: themeColor('success'),
+                            error: themeColor('error'),
+                            text: themeColor('text'),
+                            textMuted: themeColor('muted')
                         }
                     },
                     fontFamily: {
@@ -38,17 +39,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        /* CSS Theme Custom Variables (Carbon/Default theme init) */
+        /* Theme colours, replaced by applyGlobalTheme */
         :root {
-            --color-bg: #0a0a0f;
-            --color-panel: #12121eef;
-            --color-accent: #8b5cf6;
-            --color-accent-light: #a78bfa;
-            --color-accent-glow: #8b5cf624;
-            --color-success: #10b981;
-            --color-error: #f43f5e;
-            --color-text: #f1f5f9;
-            --color-muted: #64748b;
+            --color-bg: #1d1a26;
+            --color-panel: #272333ef;
+            --color-accent: #5ee6b8;
+            --color-success: #5ee6b8;
+            --color-error: #ff7a90;
+            --color-text: #ece8f5;
+            --color-muted: #a098b5;
             --color-border: #ffffff0e;
             --color-scroll-thumb: #ffffff18;
             --font-typing: 'JetBrains Mono', monospace;
@@ -70,94 +69,110 @@
         ::-webkit-scrollbar-thumb:hover {
             background: var(--color-accent);
         }
-        /* Custom glow styles */
+        /* Flat panels */
         .glass-panel {
             background: var(--color-panel);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--color-border);
+            border-color: transparent !important;
         }
-        .glow-accent {
-            box-shadow: 0 0 25px -5px var(--color-accent-glow);
+        body {
+            overflow-x: clip;
+        }
+        .page-width {
+            width: 100%;
+            max-width: 64rem;
+            margin-inline: auto;
+            padding-inline: 1.5rem;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 2.25rem;
+            height: 2.25rem;
+            padding-inline: 0.7rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-muted);
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+        .nav-link i {
+            transition: transform 0.15s ease;
+        }
+        .nav-link:hover {
+            background: var(--color-panel);
+            color: var(--color-text);
+        }
+        .nav-link:hover i {
+            transform: translateY(-2px);
+        }
+        .nav-link[aria-current] {
+            background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+            color: var(--color-accent);
+        }
+        footer a:hover {
+            color: var(--color-text);
         }
     </style>
     {% block head %}{% endblock %}
 </head>
-<body class="bg-brand-bg text-brand-text font-sans min-h-screen flex flex-col selection:bg-brand-accent selection:text-white">
-    <!-- Background Ambient Glows -->
-    <div class="fixed top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand-accent opacity-10 blur-[120px] pointer-events-none z-[-1]"></div>
-    <div class="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-teal-500 opacity-5 blur-[120px] pointer-events-none z-[-1]"></div>
-
+<body class="bg-brand-bg text-brand-text font-sans min-h-screen flex flex-col selection:bg-brand-accent selection:text-brand-bg">
     <!-- Navigation Header -->
-    <header class="sticky top-0 z-50 w-full transition-all duration-300 bg-brand-bg/80 backdrop-blur-md">
-        <div class="max-w-screen-xl mx-auto px-[1vw] h-16 flex items-center justify-between">
-            <!-- Logo -->
-            <a href="{{ url_for('index.index') }}" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-accent to-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-md group-hover:scale-105 transition-all duration-200">
-                    <i class="fa-solid fa-keyboard text-lg animate-pulse"></i>
-                </div>
-                <div class="flex flex-col">
-                    <span class="text-xl font-bold tracking-tight text-white group-hover:text-brand-accentLight transition-colors">TypoPulse</span>
-                    <span class="text-[10px] text-brand-textMuted -mt-1 font-mono tracking-widest uppercase">Speed Test</span>
-                </div>
-            </a>
-
-            <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-2">
-                <!-- Test Button -->
-                <a href="{{ url_for('index.index') }}" class="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all {% if request.endpoint == 'index.index' %}text-brand-accent bg-brand-accent/10 border border-transparent{% else %}text-brand-textMuted hover:text-white hover:bg-white/5 border border-transparent{% endif %}">
-                    <i class="fa-solid fa-play text-md"></i>
-                    <span class="absolute top-12 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-all duration-150 origin-top bg-brand-panel text-white text-[10px] font-semibold px-2.5 py-1.5 rounded-xl border border-white/5 shadow-xl whitespace-nowrap z-50 pointer-events-none">
-                        Typing Test
-                    </span>
+    <header class="sticky top-0 z-50 w-full bg-brand-bg">
+        <div class="page-width h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-4">
+                <a href="{{ url_for('index.index') }}" class="flex items-center gap-2.5" aria-label="TypoPulse home">
+                    <!-- A key with a pulse running through it -->
+                    <svg class="w-9 h-9 text-brand-accent" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="2" width="32" height="32" rx="9"/>
+                        <path d="M7 19h5l3-8 5 15 3-7h6"/>
+                    </svg>
+                    <span class="hidden sm:inline text-xl font-bold tracking-tight text-brand-text">Typo<span class="text-brand-accent">Pulse</span></span>
                 </a>
-                
-                {% if current_user.is_authenticated %}
-                <!-- Dashboard Button -->
-                <a href="{{ url_for('dashboard.dashboard') }}" class="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all {% if request.endpoint == 'dashboard.dashboard' %}text-brand-accent bg-brand-accent/10 border border-transparent{% else %}text-brand-textMuted hover:text-white hover:bg-white/5 border border-transparent{% endif %}">
-                    <i class="fa-solid fa-chart-line text-md"></i>
-                    <span class="absolute top-12 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-all duration-150 origin-top bg-brand-panel text-white text-[10px] font-semibold px-2.5 py-1.5 rounded-xl border border-white/5 shadow-xl whitespace-nowrap z-50 pointer-events-none">
-                        User Stats
-                    </span>
-                </a>
-                {% endif %}
-
-                <!-- Settings Button -->
-                <a href="{{ url_for('settings.settings') }}" class="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-all {% if request.endpoint == 'settings.settings' %}text-brand-accent bg-brand-accent/10 border border-transparent{% else %}text-brand-textMuted hover:text-white hover:bg-white/5 border border-transparent{% endif %}">
-                    <i class="fa-solid fa-gear text-md"></i>
-                    <span class="absolute top-12 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-all duration-150 origin-top bg-brand-panel text-white text-[10px] font-semibold px-2.5 py-1.5 rounded-xl border border-white/5 shadow-xl whitespace-nowrap z-50 pointer-events-none">
-                        Preferences
-                    </span>
-                </a>
-            </nav>
+                {% macro nav_link(endpoint, icon, label) %}
+                <a href="{{ url_for(endpoint) }}" class="nav-link" title="{{ label }}" aria-label="{{ label }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}><i class="fa-solid {{ icon }}"></i><span class="hidden sm:inline">{{ label }}</span></a>
+                {% endmacro %}
+                <nav class="flex items-center gap-1" aria-label="Main">
+                    {{ nav_link('index.index', 'fa-keyboard', 'Test') }}
+                    {% if current_user.is_authenticated %}
+                    {{ nav_link('dashboard.dashboard', 'fa-chart-line', 'Stats') }}
+                    {% endif %}
+                    {{ nav_link('settings.settings', 'fa-gear', 'Preferences') }}
+                </nav>
+            </div>
 
             <!-- Authentication Controls -->
             <div class="flex items-center space-x-3">
 
                 {% if current_user.is_authenticated %}
-                <div class="flex items-center space-x-3 bg-white/5 pl-3 pr-2 py-1.5 rounded-full border border-white/5">
-                    <a href="{{ url_for('profile.profile') }}" class="text-xs font-semibold text-brand-accentLight hover:text-white flex items-center transition-colors mr-1 gap-2" title="Account Settings">
+                <div class="flex items-center gap-3">
+                    <a href="{{ url_for('profile.profile') }}" class="text-xs font-semibold text-brand-textMuted hover:text-brand-text flex items-center transition-colors mr-1 gap-2" title="Account Settings">
                         {% if current_user.avatar %}
                             <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" class="w-7 h-7 rounded-full object-cover">
                         {% else %}
-                            <div id="nav-avatar-placeholder" class="w-7 h-7 rounded-full bg-gradient-to-tr from-brand-accent to-indigo-600 flex items-center justify-center text-xs font-bold text-white uppercase flex-shrink-0 select-none">
+                            <div id="nav-avatar-placeholder" class="w-7 h-7 rounded-full bg-brand-accent flex items-center justify-center text-xs font-bold text-brand-bg uppercase flex-shrink-0 select-none">
                                 {{ current_user.username[0]|upper if current_user.username else '?' }}
                             </div>
                         {% endif %}
-                        <span>{{ current_user.username }}</span>
+                        <span class="hidden sm:inline">{{ current_user.username }}</span>
                     </a>
                     <!-- Logout Button -->
-                    <a href="{{ url_for('auth.logout') }}" class="group relative w-7 h-7 bg-white/10 hover:bg-brand-error/20 hover:text-brand-error rounded-full flex items-center justify-center transition-all" title="">
+                    <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" aria-label="Logout" class="group relative w-7 h-7 text-brand-textMuted hover:text-brand-error rounded-full flex items-center justify-center transition-all">
                         <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
                         <span class="absolute top-9 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-all duration-150 origin-top bg-brand-panel text-white text-[10px] font-semibold px-2.5 py-1.5 rounded-xl border border-white/5 shadow-xl whitespace-nowrap z-50 pointer-events-none">
                             Logout
                         </span>
-                    </a>
+                    </button>
+                    </form>
                 </div>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}" class="px-4 py-2 text-sm font-medium text-brand-textMuted hover:text-white transition-colors">
                     Log In
                 </a>
-                <a href="{{ url_for('auth.register') }}" class="px-4 py-2 text-sm font-semibold text-white bg-brand-accent hover:bg-brand-accentLight rounded-xl transition-all duration-200 shadow-md shadow-brand-accent/25 hover:shadow-brand-accent/40">
+                <a href="{{ url_for('auth.register') }}" class="px-4 py-2 text-sm font-semibold text-brand-bg bg-brand-accent hover:opacity-90 rounded-xl transition-all duration-200 shadow-md">
                     Sign Up
                 </a>
                 {% endif %}
@@ -191,48 +206,45 @@
     {% endwith %}
 
     <!-- Main Content -->
-    <main class="flex-grow flex flex-col max-w-screen-xl mx-auto w-full px-[1vw] py-6">
+    <main class="page-width flex-grow flex flex-col py-6">
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
-    <footer class="w-full py-6 text-brand-textMuted">
-        <div class="max-w-screen-xl mx-auto px-[1vw] flex flex-col md:flex-row items-center justify-between text-xs space-y-4 md:space-y-0">
-            <div class="flex items-center space-x-1">
-                <span>&copy; 2026 TypoPulse. Designed for portfolios.</span>
-            </div>
-            <div class="flex space-x-6">
-                <span class="hover:text-brand-accent transition-colors"><i class="fa-solid fa-code mr-1"></i> Developer Portfolio Project</span>
-                <span class="hover:text-brand-accent transition-colors"><i class="fa-solid fa-bolt mr-1"></i> High Performance Typing</span>
-            </div>
+    <footer class="w-full py-4 text-xs text-brand-textMuted">
+        <div class="page-width flex items-center justify-between gap-4">
+            <a href="https://github.com/Fikkkkkkkkkk/TypoPulse" target="_blank" rel="noopener"><i class="fa-brands fa-github mr-1.5"></i>source code</a>
+            <a id="footer-theme" href="{{ url_for('settings.settings') }}#theme-section" title="Change theme"><i class="fa-solid fa-palette mr-1.5"></i><span id="footer-theme-name"></span></a>
         </div>
     </footer>
 
     <!-- Global Preferences Manager Script -->
     <script>
+        window.csrfToken = {{ csrf_token()|tojson }};
+        window.isLoggedIn = {{ current_user.is_authenticated|tojson }};
+
+        // Muted, success and error colours are kept at 4.5:1 or more against the background
         const GLOBAL_THEMES = {
-            'monkeytype': { name: 'Monkeytype (Default)', bg: '#323437', panel: '#2c2e31ef', accent: '#e2b714', accentLight: '#e2b71424', accentGlow: '#e2b71420', success: '#d1d0c5', error: '#ca4754', text: '#d1d0c5', muted: '#646669', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'dracula': { name: 'Dracula', bg: '#282a36', panel: '#1d1f27ef', accent: '#bd93f9', accentLight: '#ff79c6', accentGlow: '#bd93f920', success: '#50fa7b', error: '#ff5555', text: '#f8f8f2', muted: '#6272a4', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'nord': { name: 'Nord', bg: '#2e3440', panel: '#242933ef', accent: '#88c0d0', accentLight: '#81a1c1', accentGlow: '#88c0d020', success: '#a3be8c', error: '#bf616a', text: '#d8dee9', muted: '#4c566a', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'bento': { name: 'Bento', bg: '#2d3142', panel: '#202330ef', accent: '#ef8354', accentLight: '#ef835424', accentGlow: '#ef835420', success: '#4f5d75', error: '#df3b57', text: '#bfc0c0', muted: '#4f5d75', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'cyberpunk': { name: 'Cyberpunk', bg: '#18191e', panel: '#111216ef', accent: '#ff0055', accentLight: '#00ffaa', accentGlow: '#ff005520', success: '#00ffaa', error: '#ff0055', text: '#e2e4e9', muted: '#5e657c', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'carbon': { name: 'Carbon', bg: '#161616', panel: '#262626ef', accent: '#f66e0d', accentLight: '#f66e0d24', accentGlow: '#f66e0d20', success: '#39b54a', error: '#ff3333', text: '#f5e6c8', muted: '#616161', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'gruvbox-dark': { name: 'Gruvbox Dark', bg: '#282828', panel: '#1d2021ef', accent: '#d79921', accentLight: '#d7992124', accentGlow: '#d7992120', success: '#b8bb26', error: '#fb4934', text: '#ebdbb2', muted: '#928374', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'matrix': { name: 'Matrix', bg: '#000000', panel: '#080808ef', accent: '#15ff00', accentLight: '#15ff0024', accentGlow: '#15ff0020', success: '#00ff00', error: '#ff0000', text: '#15ff00', muted: '#003300', border: '#15ff0015', scrollThumb: '#15ff0025' },
-            'rose-pine': { name: 'Rose Pine', bg: '#191724', panel: '#1f1d2eef', accent: '#ebbcba', accentLight: '#f6c177', accentGlow: '#ebbcba20', success: '#31748f', error: '#eb6f92', text: '#e0def4', muted: '#908caa', border: '#ffffff0d', scrollThumb: '#ffffff18' },
-            'one-dark': { name: 'One Dark', bg: '#282c34', panel: '#21252bef', accent: '#61afef', accentLight: '#abb2bf', accentGlow: '#61afef20', success: '#98c379', error: '#e06c75', text: '#abb2bf', muted: '#5c6370', border: '#ffffff0d', scrollThumb: '#ffffff18' }
+            'pulse': { name: 'Pulse (Default)', bg: '#1d1a26', panel: '#272333ef', accent: '#5ee6b8', success: '#5ee6b8', error: '#ff7a90', text: '#ece8f5', muted: '#a098b5', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'dracula': { name: 'Dracula', bg: '#282a36', panel: '#1d1f27ef', accent: '#bd93f9', success: '#50fa7b', error: '#ff5555', text: '#f8f8f2', muted: '#8692b9', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'nord': { name: 'Nord', bg: '#2e3440', panel: '#242933ef', accent: '#88c0d0', success: '#a3be8c', error: '#d08b91', text: '#d8dee9', muted: '#939db2', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'bento': { name: 'Bento', bg: '#2d3142', panel: '#202330ef', accent: '#ef8354', success: '#8e9cb3', error: '#e9768a', text: '#bfc0c0', muted: '#8e9cb3', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'cyberpunk': { name: 'Cyberpunk', bg: '#18191e', panel: '#111216ef', accent: '#ff0055', success: '#00ffaa', error: '#ff0055', text: '#e2e4e9', muted: '#7a829a', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'carbon': { name: 'Carbon', bg: '#161616', panel: '#262626ef', accent: '#f66e0d', success: '#39b54a', error: '#ff4a4a', text: '#f5e6c8', muted: '#8e8e8e', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'gruvbox-dark': { name: 'Gruvbox Dark', bg: '#282828', panel: '#1d2021ef', accent: '#d79921', success: '#b8bb26', error: '#fb5643', text: '#ebdbb2', muted: '#9b8d7f', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'matrix': { name: 'Matrix', bg: '#000000', panel: '#080808ef', accent: '#15ff00', success: '#00ff00', error: '#ff0000', text: '#15ff00', muted: '#008f00', border: '#15ff0015', scrollThumb: '#15ff0025' },
+            'rose-pine': { name: 'Rose Pine', bg: '#191724', panel: '#1f1d2eef', accent: '#ebbcba', success: '#3d90b1', error: '#eb6f92', text: '#e0def4', muted: '#908caa', border: '#ffffff0d', scrollThumb: '#ffffff18' },
+            'one-dark': { name: 'One Dark', bg: '#282c34', panel: '#21252bef', accent: '#61afef', success: '#98c379', error: '#e1727b', text: '#abb2bf', muted: '#8e95a2', border: '#ffffff0d', scrollThumb: '#ffffff18' }
         };
 
         // Apply Theme function
         function applyGlobalTheme(themeId) {
-            const theme = GLOBAL_THEMES[themeId] || GLOBAL_THEMES['monkeytype']; // fallback
+            const theme = GLOBAL_THEMES[themeId]
             const root = document.documentElement;
             
             root.style.setProperty('--color-bg', theme.bg);
             root.style.setProperty('--color-panel', theme.panel);
             root.style.setProperty('--color-accent', theme.accent);
-            root.style.setProperty('--color-accent-light', theme.accentLight);
-            root.style.setProperty('--color-accent-glow', theme.accentGlow);
             root.style.setProperty('--color-success', theme.success);
             root.style.setProperty('--color-error', theme.error);
             root.style.setProperty('--color-text', theme.text);
@@ -240,12 +252,13 @@
             root.style.setProperty('--color-border', theme.border);
             root.style.setProperty('--color-scroll-thumb', theme.scrollThumb);
             
+            document.getElementById('footer-theme-name').textContent = theme.name.replace(' (Default)', '').toLowerCase();
             localStorage.setItem('typopulse-theme', themeId);
         }
 
         // Initialize User Prefs
-        const initTheme = localStorage.getItem('typopulse-theme') || 'monkeytype';
-        applyGlobalTheme(initTheme);
+        const savedTheme = localStorage.getItem('typopulse-theme');
+        applyGlobalTheme(savedTheme in GLOBAL_THEMES ? savedTheme : 'pulse');
 
         const FONT_FAMILIES = {
             'jetbrains-mono': { name: 'JetBrains Mono', family: "'JetBrains Mono', monospace", category: 'mono' },
@@ -306,15 +319,16 @@
             
             if (type === 'success') {
                 toast.className += ' bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
-                toast.innerHTML = `<i class="fa-solid fa-circle-check text-sm flex-shrink-0"></i><span>${message}</span>`;
+                toast.innerHTML = `<i class="fa-solid fa-circle-check text-sm flex-shrink-0"></i><span></span>`;
             } else if (type === 'error') {
                 toast.className += ' bg-red-500/10 border-red-500/30 text-red-400';
-                toast.innerHTML = `<i class="fa-solid fa-circle-exclamation text-sm flex-shrink-0"></i><span>${message}</span>`;
+                toast.innerHTML = `<i class="fa-solid fa-circle-exclamation text-sm flex-shrink-0"></i><span></span>`;
             } else {
                 toast.className += ' bg-blue-500/10 border-blue-500/30 text-blue-400';
-                toast.innerHTML = `<i class="fa-solid fa-circle-info text-sm flex-shrink-0"></i><span>${message}</span>`;
+                toast.innerHTML = `<i class="fa-solid fa-circle-info text-sm flex-shrink-0"></i><span></span>`;
             }
             
+            toast.querySelector('span').textContent = message;
             container.appendChild(toast);
             
             // Trigger entry transition

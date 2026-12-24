@@ -5,12 +5,13 @@
 {% block head %}
 <!-- Custom styles for dashboard -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/keyboard.css') }}">
 {% endblock %}
 
 {% block content %}
 <div class="space-y-8 py-4">
-    <!-- Monkeytype Profile Header -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-white/[0.02] border border-white/5 p-6 rounded-3xl backdrop-blur-md">
+    <!-- Profile Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 glass-panel p-6 rounded-2xl">
         <!-- User Brief info -->
         <div class="flex items-center space-x-4">
             <!-- Avatar Icon -->
@@ -19,7 +20,7 @@
                     <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" class="w-full h-full object-cover">
                 </div>
             {% else %}
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-accent to-indigo-500 flex items-center justify-center text-white text-3xl font-bold uppercase shadow-lg select-none flex-shrink-0">
+                <div class="w-16 h-16 rounded-2xl bg-brand-accent flex items-center justify-center text-brand-bg text-3xl font-bold uppercase shadow-lg select-none flex-shrink-0">
                     {{ current_user.username[0]|upper if current_user.username else '?' }}
                 </div>
             {% endif %}
@@ -54,7 +55,7 @@
             </div>
             <!-- Start test shortcut -->
             <div class="lg:ml-6">
-                <a href="{{ url_for('index.index') }}" class="px-4 py-2.5 bg-brand-accent hover:bg-brand-accentLight text-white text-xs font-semibold rounded-xl transition-all duration-200 shadow-md shadow-brand-accent/25 hover:shadow-brand-accent/40 active:scale-[0.98] flex items-center space-x-2">
+                <a href="{{ url_for('index.index') }}" class="px-4 py-2.5 bg-brand-accent hover:opacity-90 text-brand-bg text-xs font-semibold rounded-xl transition-all duration-200 shadow-md active:scale-[0.98] flex items-center space-x-2">
                     <i class="fa-solid fa-keyboard"></i>
                     <span>Start Test</span>
                 </a>
@@ -67,97 +68,24 @@
         <h2 class="text-xs font-bold text-brand-textMuted uppercase tracking-widest flex items-center mb-1"><i class="fa-solid fa-chart-simple mr-2 text-brand-accent"></i>Typing Performance (Personal Bests)</h2>
         
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Time Category -->
+            {% for group in pb_groups %}
             <div class="glass-panel p-4 rounded-2xl border border-white/5">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <!-- 15s -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">15 Seconds</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_time_15.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_time_15.wpm|round|int }} WPM">
-                            {{ pb_time_15.wpm|round|int if pb_time_15.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_time_15.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_time_15.accuracy|round|int }}%">
-                            {{ pb_time_15.accuracy|round|int if pb_time_15.accuracy > 0 else '-' }}%
-                        </span>
+                    {% for label, best in group %}
+                    <div class="rounded-xl p-3 text-center">
+                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">{{ label }}</span>
+                        {% if best %}
+                        <div class="text-xl font-bold font-mono mt-1.5 text-white tooltip-custom inline-block w-full" data-tooltip="Speed: {{ best.wpm|round|int }} WPM">{{ best.wpm|round|int }}</div>
+                        <span class="text-[10px] font-mono text-brand-textMuted block mt-0.5 tooltip-custom" data-tooltip="Accuracy: {{ best.accuracy|round|int }}%">{{ best.accuracy|round|int }}%</span>
+                        {% else %}
+                        <div class="text-xl font-bold font-mono mt-1.5 text-white/20">-</div>
+                        <span class="text-[10px] font-mono block mt-0.5 invisible">-</span>
+                        {% endif %}
                     </div>
-                    <!-- 30s -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">30 Seconds</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_time_30.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_time_30.wpm|round|int }} WPM">
-                            {{ pb_time_30.wpm|round|int if pb_time_30.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_time_30.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_time_30.accuracy|round|int }}%">
-                            {{ pb_time_30.accuracy|round|int if pb_time_30.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
-                    <!-- 60s -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">60 Seconds</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_time_60.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_time_60.wpm|round|int }} WPM">
-                            {{ pb_time_60.wpm|round|int if pb_time_60.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_time_60.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_time_60.accuracy|round|int }}%">
-                            {{ pb_time_60.accuracy|round|int if pb_time_60.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
-                    <!-- 120s -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">120 Seconds</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_time_120.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_time_120.wpm|round|int }} WPM">
-                            {{ pb_time_120.wpm|round|int if pb_time_120.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_time_120.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_time_120.accuracy|round|int }}%">
-                            {{ pb_time_120.accuracy|round|int if pb_time_120.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
+                    {% endfor %}
                 </div>
             </div>
-            
-            <!-- Words Category -->
-            <div class="glass-panel p-4 rounded-2xl border border-white/5">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <!-- 10 words -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">10 Words</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_words_10.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_words_10.wpm|round|int }} WPM">
-                            {{ pb_words_10.wpm|round|int if pb_words_10.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_words_10.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_words_10.accuracy|round|int }}%">
-                            {{ pb_words_10.accuracy|round|int if pb_words_10.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
-                    <!-- 25 words -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">25 Words</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_words_25.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_words_25.wpm|round|int }} WPM">
-                            {{ pb_words_25.wpm|round|int if pb_words_25.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_words_25.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_words_25.accuracy|round|int }}%">
-                            {{ pb_words_25.accuracy|round|int if pb_words_25.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
-                    <!-- 50 words -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">50 Words</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_words_50.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_words_50.wpm|round|int }} WPM">
-                            {{ pb_words_50.wpm|round|int if pb_words_50.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_words_50.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_words_50.accuracy|round|int }}%">
-                            {{ pb_words_50.accuracy|round|int if pb_words_50.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
-                    <!-- 100 words -->
-                    <div class="bg-white/[0.02] border border-white/5 rounded-xl p-3 hover:border-brand-accent/25 transition-all text-center">
-                        <span class="text-[10px] text-brand-textMuted font-bold uppercase tracking-wider block">100 Words</span>
-                        <div class="text-xl font-bold font-mono mt-1.5 {% if pb_words_100.wpm > 0 %}text-white{% else %}text-white/20{% endif %} tooltip-custom inline-block w-full" data-tooltip="Speed: {{ pb_words_100.wpm|round|int }} WPM">
-                            {{ pb_words_100.wpm|round|int if pb_words_100.wpm > 0 else '-' }}
-                        </div>
-                        <span class="text-[10px] font-mono text-brand-textMuted/60 block mt-0.5 {% if pb_words_100.accuracy > 0 %}{% else %}invisible{% endif %} tooltip-custom" data-tooltip="Accuracy: {{ pb_words_100.accuracy|round|int }}%">
-                            {{ pb_words_100.accuracy|round|int if pb_words_100.accuracy > 0 else '-' }}%
-                        </span>
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
         </div>
     </div>
 
@@ -175,16 +103,62 @@
         <!-- Stats card -->
         <div class="glass-panel p-6 rounded-2xl border border-white/5 flex flex-col justify-between">
             <div>
-                <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-circle-info mr-2 text-teal-400"></i>Performance Insight</h3>
+                <h3 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-circle-info mr-2 text-brand-accent"></i>Performance Insight</h3>
                 <div class="space-y-4 text-sm text-brand-textMuted">
                     <p>Your typing profile indicates that you have taken <strong class="text-white">{{ total_tests }}</strong> tests, with an overall average speed of <strong class="text-white">{{ avg_wpm }} WPM</strong> at <strong class="text-white">{{ avg_accuracy }}%</strong> accuracy.</p>
-                    <p>Your overall personal best speed is <strong class="text-emerald-400">{{ pb_wpm }} WPM</strong> with <strong class="text-emerald-400">{{ pb_accuracy }}%</strong> accuracy.</p>
+                    <p>Your fastest test was <strong class="text-brand-accent">{{ fastest.wpm|round(1) }} WPM</strong> at <strong class="text-brand-accent">{{ fastest.accuracy|round(1) }}%</strong> accuracy.</p>
                     <p>To continue improving, target an accuracy of at least <strong class="text-white">95%</strong>. Maintaining a consistent pacing rhythm is highly effective for reducing errors.</p>
                 </div>
             </div>
             <div class="mt-6 pt-6 border-t border-white/5 text-xs text-brand-textMuted flex items-center space-x-2">
                 <i class="fa-solid fa-shield-halved text-brand-accent"></i>
                 <span>Data stored locally in SQLite database.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section: Weak Keys -->
+    <div class="glass-panel p-6 rounded-2xl border border-white/5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-keyboard mr-2 text-brand-accent"></i>Weak Keys</h3>
+            <a href="{{ url_for('index.index', mode='practice') }}" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-accent text-brand-bg hover:opacity-90 transition-all">Practice weak keys</a>
+        </div>
+
+        <!-- Daily goal and streak -->
+        <div id="practice-goal">
+            <div class="flex-grow">
+                <p id="goal-text" class="text-sm font-semibold text-brand-text">Today's practice</p>
+                <div class="goal-track" role="progressbar" aria-labelledby="goal-text" aria-valuemin="0" aria-valuenow="0"><div id="goal-fill"></div></div>
+                <p id="goal-note" class="text-xs text-brand-textMuted"></p>
+            </div>
+            <div class="flex items-center gap-3">
+                <i id="streak-icon" class="fa-solid fa-fire text-2xl text-brand-textMuted"></i>
+                <div>
+                    <p id="streak-text" class="text-sm font-semibold text-brand-text">0 day streak</p>
+                    <p id="best-streak" class="text-xs text-brand-textMuted">Best: 0 days</p>
+                </div>
+            </div>
+            <div>
+                <p id="goal-label" class="text-xs text-brand-textMuted mb-1">Practice tests a day</p>
+                <div class="flex gap-1" role="group" aria-labelledby="goal-label">
+                    {% for n in practice_goals %}
+                    <button type="button" class="goal-btn" data-goal="{{ n }}" aria-pressed="false">{{ n }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div>
+                <p id="weak-keys-summary" class="text-xs text-brand-textMuted mb-4 text-center">Loading...</p>
+                <div id="weak-keys-keyboard">
+                    {% include '_keyboard.html' %}
+                </div>
+            </div>
+            <!-- One letter's progress -->
+            <div>
+                <p id="key-progress-text" class="text-sm text-brand-text mb-3" aria-live="polite"></p>
+                <div class="h-52 w-full relative"><canvas id="keyChart"></canvas></div>
             </div>
         </div>
     </div>
@@ -229,7 +203,7 @@
     <!-- Test Log Table -->
     <div class="glass-panel rounded-2xl border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-            <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-list-check mr-2 text-indigo-400"></i>Recent Test History</h3>
+            <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-list-check mr-2 text-brand-accent"></i>Recent Test History</h3>
             <span class="text-xs bg-white/5 px-2.5 py-1 rounded-full font-mono text-brand-textMuted">Latest 10 tests</span>
         </div>
         <div class="overflow-x-auto">
@@ -246,8 +220,8 @@
                 <tbody class="divide-y divide-white/5">
                     {% for result in results[:10] %}
                     <tr class="hover:bg-white/[0.02] transition-colors">
-                        <td class="px-6 py-4 font-mono text-xs text-brand-textMuted">{{ result.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
-                        <td class="px-6 py-4 font-semibold font-mono {% if result.wpm >= 80 %}text-emerald-400{% elif result.wpm >= 50 %}text-brand-accentLight{% else %}text-brand-text{% endif %}">
+                        <td class="px-6 py-4 font-mono text-xs text-brand-textMuted"><time datetime="{{ result.timestamp.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ result.timestamp.strftime('%Y-%m-%d %H:%M') }} UTC</time></td>
+                        <td class="px-6 py-4 font-semibold font-mono {% if result.wpm >= 80 %}text-emerald-400{% elif result.wpm >= 50 %}text-brand-accent{% else %}text-brand-text{% endif %}">
                             {{ result.wpm }} <span class="text-xs font-normal text-brand-textMuted">wpm</span>
                         </td>
                         <td class="px-6 py-4 font-mono font-semibold {% if result.accuracy >= 95 %}text-emerald-400{% elif result.accuracy >= 90 %}text-amber-400{% else %}text-brand-error{% endif %}">
@@ -271,7 +245,7 @@
         </div>
         <h3 class="text-xl font-bold text-white mb-2">No Test History Found</h3>
         <p class="text-brand-textMuted max-w-sm text-sm mb-6">You haven't completed any typing speed tests under this account yet. Take a test to visualize your speed curves!</p>
-        <a href="{{ url_for('index.index') }}" class="px-5 py-3 bg-brand-accent hover:bg-brand-accentLight text-white text-sm font-semibold rounded-xl transition-all duration-200">
+        <a href="{{ url_for('index.index') }}" class="px-5 py-3 bg-brand-accent hover:opacity-90 text-brand-bg text-sm font-semibold rounded-xl transition-all duration-200">
             Take Your First Test
         </a>
     </div>
@@ -283,6 +257,8 @@
 {% if total_tests > 0 %}
 <!-- ChartJS is already loaded in base.html if needed or here, but let's load dashboard.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/keystats.js') }}"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/practice.js') }}"></script>
 {% endif %}
 {% endblock %}

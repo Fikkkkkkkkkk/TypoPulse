@@ -1,21 +1,43 @@
 import os
-from flask import Flask
+from flask import Flask, flash, jsonify, redirect, request, url_for
 from dotenv import load_dotenv
+from flask_wtf.csrf import CSRFError
 from sqlalchemy import text
-from app.core.extensions import db, login_manager
+from app.core.extensions import csrf, db, login_manager
+from app.core.validation import MAX_AVATAR_BYTES
 
 load_dotenv()
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     
     # Configure application parameters
-    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'typing-speed-test-dev-secret-key-98765')
+    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///typing_test.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    app.config['WTF_CSRF_TIME_LIMIT'] = None  # Valid for the whole session; typing pages stay open for hours
+    app.config['MAX_CONTENT_LENGTH'] = MAX_AVATAR_BYTES + 1024 * 1024  # Largest request: a picture plus form data
+    app.config.update(test_config or {})
+    
+    if not app.config['SECRET_KEY']:
+        raise RuntimeError('SECRET_KEY is not set. Copy .env.example to .env and add a key.')
     
     # Initialize extensions with app instance
     db.init_app(app)
+    csrf.init_app(app)
+    
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(error):
+        message = 'Your session has expired. Please refresh the page and try again.'
+        if request.path.startswith('/api/') or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'status': 'error', 'message': message}), 400
+        flash(message, 'error')
+        return redirect(url_for('index.index'))
+    
+    @app.errorhandler(413)
+    def handle_too_large(error):
+        return jsonify({'status': 'error', 'message': 'That upload is too large.'}), 413
     
     # Login Configuration
     login_manager.login_view = 'auth.login'  # Points to auth.login Blueprint route
@@ -55,6 +77,13 @@ def create_app():
         # SQLite migration to add avatar column if not exists
         try:
             db.session.execute(text('ALTER TABLE users ADD COLUMN avatar VARCHAR(256) DEFAULT NULL'))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            
+        # SQLite migration to add practice_goal column if not exists
+        try:
+            db.session.execute(text('ALTER TABLE users ADD COLUMN practice_goal INTEGER NOT NULL DEFAULT 3'))
             db.session.commit()
         except Exception:
             db.session.rollback()

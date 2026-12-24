@@ -15,9 +15,8 @@
     font-size: 10px;
     font-family: monospace;
     white-space: nowrap;
-    opacity: 0;
+    display: none; /* Hidden tooltips would still widen the page */
     pointer-events: none;
-    transition: all 0.15s ease-in-out;
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     z-index: 10;
@@ -26,8 +25,19 @@
     z-index: 50;
 }
 .tooltip-custom:hover::after {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
+    display: block;
+    transform: translateX(-50%);
+}
+
+/* Keep the calendar's edge tooltips on screen */
+#heatmap-grid > .tooltip-custom:nth-child(-n+84)::after {
+    left: 0;
+    transform: none;
+}
+#heatmap-grid > .tooltip-custom:nth-last-child(-n+84)::after {
+    left: auto;
+    right: 0;
+    transform: none;
 }
 
 /* Heatmap styling */
@@ -35,4 +45,64 @@
     width: 10px;
     height: 10px;
     border-radius: 2px;
+}
+
+/* Daily practice goal */
+#practice-goal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2.5rem;
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
+    background: var(--color-bg);
+}
+
+.goal-track {
+    height: 0.5rem;
+    margin: 0.5rem 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-muted) 25%, transparent);
+    overflow: hidden;
+}
+
+#goal-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+    transition: width 0.4s ease;
+}
+
+#streak-icon.is-lit {
+    color: var(--color-accent);
+}
+
+.goal-btn {
+    min-width: 2.25rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.goal-btn:hover {
+    color: var(--color-text);
+}
+
+.goal-btn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    color: var(--color-accent);
+}
+
+/* Letters that open their progress chart */
+#weak-keys-keyboard [role="button"] {
+    cursor: pointer;
+}
+
+#weak-keys-keyboard [aria-pressed="true"] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
 }

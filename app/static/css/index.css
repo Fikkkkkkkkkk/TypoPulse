@@ -1,47 +1,73 @@
-/* Typing test custom styling */
+/* Typing area */
 .words-wrapper {
+    --word-size: 1.75rem;
+    --line-gap: 0.4rem;
     position: relative;
-    line-height: 2.2rem;
-    height: 110px;
+    /* Three lines; the 2px is each word's error underline */
+    height: calc(3 * (var(--word-size) * 1.5 + 2px + var(--line-gap)));
     overflow: hidden;
 }
 
 .word {
     display: inline-block;
     margin-right: var(--word-spacing, 0.8em);
-    margin-bottom: 0.25em;
-    color: var(--color-muted);
-    font-size: 1.75rem;
-    letter-spacing: 0.03em;
-    transition: color 0.15s ease;
+    margin-bottom: var(--line-gap);
+    border-bottom: 2px solid transparent;
+    /* Dimmer than other muted text, so typed letters stand out */
+    color: color-mix(in srgb, var(--color-muted) 75%, var(--color-bg));
+    font-size: var(--word-size);
+    line-height: 1.5;
     font-family: var(--font-typing, 'JetBrains Mono', monospace);
 }
 
+.word.error-underline {
+    border-bottom-color: var(--color-error);
+}
+
 .letter {
-    position: relative;
     display: inline-block;
 }
 
 .letter.correct {
-    color: #10b981; /* Emerald correct */
+    color: var(--color-text);
 }
 
 .letter.incorrect {
-    color: #f43f5e; /* Rose incorrect */
+    color: var(--color-error);
 }
 
-.letter.active {
-    color: #f1f5f9; /* White active letter */
+.letter.extra {
+    opacity: 0.7;
 }
 
-/* Smooth caret definition */
+#words-container-box {
+    padding: 1.25rem 1.75rem 1.5rem;
+    border-radius: 1.25rem;
+    background: var(--color-panel);
+    cursor: text;
+    user-select: none;
+}
+
+#test-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+#countdown {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Caret */
 #caret {
     position: absolute;
-    width: 2.5px;
     background-color: var(--color-accent);
-    box-shadow: 0 0 10px var(--color-accent);
     border-radius: 2px;
-    transition: left 0.08s cubic-bezier(0.25, 0.46, 0.45, 0.94), top 0.08s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: left 0.08s ease-out, top 0.08s ease-out;
     z-index: 10;
     pointer-events: none;
 }
@@ -50,18 +76,8 @@
     animation: caretBlink 1s infinite;
 }
 
-/* Caret shapes styling */
 #caret.caret-block {
-    width: 12px;
     opacity: 0.35;
-    box-shadow: none;
-    border-radius: 1px;
-}
-
-#caret.caret-underline {
-    width: 12px;
-    height: 3px;
-    box-shadow: 0 0 5px var(--color-accent);
 }
 
 @keyframes caretBlink {
@@ -69,268 +85,257 @@
     50% { opacity: 1; }
 }
 
-.word.error-underline {
-    border-bottom: 2px dotted var(--color-error);
-}
-
-/* ========================================================
-   PREMIUM MINIMALIST STYLE REDESIGN OVERRIDES
-   ======================================================== */
-
-/* Constrain body to full viewport height and hide scrollbars */
-body {
-    overflow: hidden !important;
-    height: 100vh !important;
-    max-height: 100vh !important;
-}
-
-/* Capsule slider wrappers */
-#mode-capsule, #time-capsule, #words-capsule {
-    position: relative;
-    display: flex;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.04) !important;
-    border-radius: 9999px !important;
-    padding: 3px !important;
-    overflow: hidden;
-}
-
-/* Sliding background pill */
-#mode-slider, #time-slider, #words-slider {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    background-color: var(--color-accent) !important;
-    opacity: 0.12;
-    border-radius: 9999px !important;
-    z-index: 1;
-    pointer-events: none;
-}
-
-/* Vertically center the main layout content */
-main {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-}
-
-/* Stick the footer to the bottom with compact padding */
-footer {
-    margin-top: auto !important;
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-}
-
-/* Focus Mode Auto-Fading Transitions */
-header, footer, #toolbar, #restart-btn {
-    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-body.typing-active header {
-    opacity: 0 !important;
-    transform: translateY(-15px) !important;
-    pointer-events: none !important;
-}
-
-body.typing-active footer {
-    opacity: 0 !important;
-    transform: translateY(15px) !important;
-    pointer-events: none !important;
-}
-
-body.typing-active #toolbar {
-    opacity: 0 !important;
-    transform: translateY(-20px) !important;
-    pointer-events: none !important;
-}
-
-body.typing-active #restart-btn {
-    opacity: 0.15 !important;
-    transform: scale(0.95) !important;
-}
-
-/* Flat borderless panel wrappers */
-#test-card {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 1.25rem 0 !important;
-}
-
-/* Clean center aligned toolbar */
+/* Toolbar: modes on the left, their settings on the right */
 #toolbar {
-    border-bottom: none !important;
-    justify-content: center !important;
-    margin-bottom: 1.5rem !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
 }
 
-#toolbar > div:first-child {
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 1.5rem !important;
-    width: 100%;
+.tool-group {
+    display: flex;
+    gap: 0.25rem;
 }
 
-#time-config, #words-config {
-    background-color: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    box-shadow: none !important;
+.tool-group.hidden {
+    display: none;
 }
 
-/* Hide section title tags like "Duration" or "Word Limit" */
-#time-config > span, #words-config > span {
-    display: none !important;
+#mode-tabs {
+    margin-right: auto;
 }
 
-/* Flat text buttons */
-.mode-btn, .time-btn, .word-limit-btn {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    font-family: var(--font-typing, 'JetBrains Mono', monospace) !important;
-    font-size: 0.75rem !important;
-    color: var(--color-muted) !important;
-    opacity: 0.55;
-    transition: all 0.2s ease !important;
-    padding: 0.25rem 0 !important;
-    letter-spacing: 0.05em;
+.tool-btn {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.mode-btn {
-    width: 4.5rem !important;
-    display: inline-flex !important;
-    justify-content: center !important;
-    align-items: center !important;
+.tool-btn:hover {
+    color: var(--color-text);
 }
 
-.time-btn, .word-limit-btn {
-    width: 3.5rem !important;
-    display: inline-flex !important;
-    justify-content: center !important;
-    align-items: center !important;
+.tool-btn[aria-pressed="true"] {
+    background: var(--color-panel);
+    color: var(--color-accent);
 }
 
-.mode-btn:hover, .time-btn:hover, .word-limit-btn:hover {
-    color: var(--color-text) !important;
-    opacity: 1 !important;
+.mode-btn[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-bg);
 }
 
-.mode-btn.text-brand-accent, 
-.time-btn.text-brand-accent, 
-.word-limit-btn.text-brand-accent {
-    color: var(--color-accent) !important;
-    background-color: transparent !important;
-    opacity: 1 !important;
-    font-weight: 700 !important;
-}
-
-/* Typing Arena Layout */
-#words-container-box {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    margin-bottom: 2rem !important;
-}
-
-/* Countdown Display */
-#countdown {
-    font-size: 2.25rem !important;
-    font-weight: 300 !important;
-    color: var(--color-accent) !important;
-    line-height: 1 !important;
-    opacity: 0.45;
+/* Everything but the words fades out while typing */
+header, footer, #toolbar, #key-tips, #restart-btn {
     transition: opacity 0.3s ease;
 }
 
-body.typing-active #countdown {
-    opacity: 0.8;
+body.typing-active header,
+body.typing-active footer,
+body.typing-active #toolbar,
+body.typing-active #key-tips {
+    opacity: 0;
+    pointer-events: none;
 }
 
-/* Hide live stats during the test to preserve screen focus */
-body.typing-active #live-stats-container {
-    opacity: 0 !important;
-    pointer-events: none !important;
+body.typing-active #restart-btn {
+    opacity: 0.4;
 }
 
-/* Keystroke Visualizer Keycap Styling */
-.key-cap {
-    display: inline-flex;
+#restart-btn {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-muted);
+}
+
+#restart-btn i {
+    margin-right: 0.5rem;
+}
+
+#restart-btn:hover {
+    color: var(--color-text);
+}
+
+#restart-btn:focus-visible {
+    background: var(--color-text);
+    color: var(--color-bg);
+    outline: none;
+}
+
+#result-retry-btn:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+}
+
+/* Phones */
+@media (max-width: 640px) {
+    .words-wrapper {
+        --word-size: 1.4rem;
+    }
+
+    #words-container-box {
+        padding: 1rem 1.1rem 1.25rem;
+    }
+
+    .tool-btn {
+        padding: 0.6rem 0.8rem;
+    }
+
+    /* Tooltips span the whole stats list, so they stay on screen */
+    #result-scores,
+    #result-stats {
+        position: relative;
+    }
+
+    #result-scores > .group,
+    #result-stats > .group {
+        position: static;
+    }
+
+    #results-card .stat-tip {
+        left: 0;
+        right: 0;
+        width: auto;
+        transform: none;
+    }
+}
+
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+    .keyboard-only {
+        display: none;
+    }
+}
+
+/* Focus warning */
+#focus-warning {
+    position: absolute;
+    inset: 0;
+    display: none;
     align-items: center;
     justify-content: center;
-    width: 1.85rem;
-    height: 1.85rem;
-    background-color: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.05) !important;
-    border-radius: 5px !important;
-    font-family: var(--font-typing, 'JetBrains Mono', monospace) !important;
-    font-size: 0.75rem !important;
-    color: var(--color-muted) !important;
-    text-transform: lowercase;
-    transition: background-color 0.1s ease-out, border-color 0.1s ease-out, color 0.1s ease-out, box-shadow 0.1s ease-out, transform 0.1s ease-out !important;
+    color: var(--color-text);
+    font-size: 1rem;
+    z-index: 20;
 }
 
-.key-cap.key-pressed {
-    background-color: var(--color-accent) !important;
-    border-color: var(--color-accent) !important;
-    color: var(--color-bg) !important;
-    box-shadow: 0 0 10px var(--color-accent) !important;
-    transform: scale(0.93) !important;
-    transition: none !important;
+#words-container.out-of-focus #focus-warning {
+    display: flex;
 }
 
-/* Hide icons in toolbar configuration toggles and countdown timer only, leaving header logo intact */
-#toolbar .fa-clock, 
-#toolbar .fa-keyboard, 
-#toolbar .fa-font, 
-#toolbar .fa-circle-info,
-#words-container-box .fa-clock {
-    display: none !important;
+#words-container.out-of-focus #words-list {
+    filter: blur(5px);
+    opacity: 0.4;
 }
 
-/* Hide status instruction text container to match minimalist style */
-#toolbar > .flex.items-center.text-xs.text-brand-textMuted {
-    display: none !important;
+/* Shortcut tips */
+#key-tips kbd {
+    background: var(--color-muted);
+    color: var(--color-bg);
+    border-radius: 3px;
+    padding: 0 0.35em;
 }
 
-/* Icon-only minimal restart button */
-#restart-btn {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: var(--color-muted) !important;
-    font-size: 1.25rem !important;
-    opacity: 0.5;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    padding: 0.75rem !important;
-    margin-top: 1rem;
+#key-tips button:hover {
+    color: var(--color-text);
 }
 
-#restart-btn:hover, #restart-btn:focus {
-    color: var(--color-accent) !important;
-    opacity: 1 !important;
-    transform: rotate(-180deg) scale(1.15) !important;
-    outline: none !important;
+/* Results actions, word history and replay */
+.result-action {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    transition: color 0.2s ease;
 }
 
-#result-retry-btn:focus {
-    outline: none !important;
-    box-shadow: 0 0 15px var(--color-accent) !important;
-    transform: scale(1.03) !important;
+.result-action i {
+    margin-right: 0.5rem;
 }
 
-#restart-btn span {
-    display: none !important;
+.result-action:hover,
+.result-action:focus-visible,
+.result-action[aria-expanded="true"] {
+    color: var(--color-accent);
 }
 
-/* Results Screen */
-#results-card {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+.review-panel {
+    margin-top: 1.5rem;
+}
+
+.review-note {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+    margin-bottom: 0.75rem;
+}
+
+.review-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-family: var(--font-typing, 'JetBrains Mono', monospace);
+    font-size: 1.1rem;
+    color: var(--color-muted);
+}
+
+.review-word {
+    border-bottom: 2px solid transparent;
+}
+
+.review-word.has-error {
+    border-bottom-color: var(--color-error);
+}
+
+/* Command menu */
+#command-menu {
+    margin: 12vh auto auto;
+    width: min(36rem, 92vw);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    overflow: hidden;
+}
+
+#command-menu::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#command-search {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    background: transparent;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+    outline: none;
+}
+
+#command-list {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+#command-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 1.1rem;
+    cursor: pointer;
+}
+
+#command-list li[aria-selected="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+
+#command-list li.is-empty {
+    color: var(--color-muted);
+    cursor: default;
 }

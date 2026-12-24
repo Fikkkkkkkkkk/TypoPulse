@@ -17,7 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': window.csrfToken
                 }
             });
             
@@ -239,7 +240,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 fetch(action, {
                     method: 'POST',
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': window.csrfToken
                     }
                 })
                 .then(response => response.json())
@@ -324,6 +326,11 @@ document.addEventListener("DOMContentLoaded", () => {
         avatarInput.addEventListener('change', () => {
             if (avatarInput.files.length > 0) {
                 const file = avatarInput.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast('Pictures can be up to 2 MB.', 'error');
+                    avatarInput.value = "";
+                    return;
+                }
                 const fileUrl = URL.createObjectURL(file);
                 
                 // Show preview
@@ -439,7 +446,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (!navPlaceholder) {
                         navPlaceholder = document.createElement('div');
                         navPlaceholder.id = 'nav-avatar-placeholder';
-                        navPlaceholder.className = 'w-7 h-7 rounded-full bg-gradient-to-tr from-brand-accent to-indigo-600 flex items-center justify-center text-xs font-bold text-white uppercase flex-shrink-0 select-none';
+                        navPlaceholder.className = 'w-7 h-7 rounded-full bg-brand-accent flex items-center justify-center text-xs font-bold text-brand-bg uppercase flex-shrink-0 select-none';
                         navAvatarLink.insertBefore(navPlaceholder, navAvatarLink.firstChild);
                     }
                     const currentUsername = document.querySelector('.flex-shrink-0 span.font-semibold')?.textContent || 'U';

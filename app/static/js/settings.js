@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let audioCtx = null;
 
     // Load configs
-    const currentTheme = localStorage.getItem('typopulse-theme') || 'monkeytype';
+    const currentTheme = localStorage.getItem('typopulse-theme') || 'pulse';
     let currentCaret = localStorage.getItem('typopulse-caret') || 'line';
     const currentFont = localStorage.getItem('typopulse-font') || 'jetbrains-mono';
     let currentSpacing = localStorage.getItem('typopulse-spacing') || 'normal';
@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Styling classes constants
     const inactiveClasses = "bg-white/5 border-white/5 text-brand-textMuted hover:bg-white/10 hover:text-white";
-    const activeClasses = "bg-brand-accent/15 border-brand-accent/35 text-brand-accentLight";
+    const activeClasses = "bg-brand-accent/15 border-brand-accent/35 text-brand-accent";
 
     // Dynamically Generate Theme buttons in the grid
     function renderThemesList() {
@@ -300,6 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 localStorage.removeItem('typopulse-sound');
                 localStorage.removeItem('typopulse-spacing');
                 localStorage.removeItem('typopulse-key-visualizer');
+                localStorage.removeItem('typopulse-test-config');
                 
                 // Reload page after a brief delay
                 setTimeout(() => {

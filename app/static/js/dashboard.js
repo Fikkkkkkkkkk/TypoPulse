@@ -1,4 +1,22 @@
+// The server stores times in UTC; show them in the viewer's own time zone
+function formatLocalTime(utc) {
+    const d = new Date(utc);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// The current theme's colours, for charts
+function themeColors() {
+    const styles = getComputedStyle(document.documentElement);
+    return Object.fromEntries(['accent', 'text', 'muted', 'bg']
+        .map(name => [name, styles.getPropertyValue(`--color-${name}`).trim()]));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll('time[datetime]').forEach(el => {
+        el.textContent = formatLocalTime(el.dateTime);
+    });
+
     // Fetch stats from local API
     fetch('/api/test/history')
         .then(res => res.json())
@@ -14,10 +32,11 @@ document.addEventListener("DOMContentLoaded", () => {
             
             const ctx = document.getElementById('wpmChart').getContext('2d');
             
-            // Create neon gradient
+            const { accent, text, muted, bg } = themeColors();
+            
             const accentGradient = ctx.createLinearGradient(0, 0, 0, 300);
-            accentGradient.addColorStop(0, 'rgba(139, 92, 246, 0.4)');
-            accentGradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+            accentGradient.addColorStop(0, `${accent}66`);
+            accentGradient.addColorStop(1, `${accent}00`);
             
             new Chart(ctx, {
                 type: 'line',
@@ -27,9 +46,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             label: 'WPM Speed',
                             data: wpmValues,
-                            borderColor: '#8b5cf6',
+                            borderColor: accent,
                             borderWidth: 3,
-                            pointBackgroundColor: '#8b5cf6',
+                            pointBackgroundColor: accent,
                             pointBorderColor: '#ffffff',
                             pointBorderWidth: 1.5,
                             pointRadius: 4,
@@ -42,10 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             label: 'Accuracy (%)',
                             data: accValues,
-                            borderColor: '#10b981',
+                            borderColor: text,
                             borderWidth: 1.5,
                             borderDash: [4, 4],
-                            pointBackgroundColor: '#10b981',
+                            pointBackgroundColor: text,
                             pointRadius: 2,
                             pointHoverRadius: 4,
                             fill: false,
@@ -61,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     plugins: {
                         legend: {
                             labels: {
-                                color: '#94a3b8',
+                                color: muted,
                                 font: { family: 'Outfit', size: 12 }
                             }
                         },
@@ -69,13 +88,15 @@ document.addEventListener("DOMContentLoaded", () => {
                             padding: 12,
                             titleFont: { family: 'Outfit', size: 13 },
                             bodyFont: { family: 'Outfit', size: 12 },
-                            backgroundColor: '#12121e',
+                            backgroundColor: bg,
+                            titleColor: text,
+                            bodyColor: text,
                             borderColor: 'rgba(255,255,255,0.08)',
                             borderWidth: 1,
                             callbacks: {
                                 title: function(context) {
                                     const index = context[0].dataIndex;
-                                    return `Test Taken on ${recentData[index].timestamp}`;
+                                    return `Test Taken on ${formatLocalTime(recentData[index].timestamp)}`;
                                 }
                             }
                         }
@@ -83,19 +104,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     scales: {
                         x: {
                             grid: { color: 'rgba(255, 255, 255, 0.02)' },
-                            ticks: { color: '#64748b', font: { family: 'JetBrains Mono' } }
+                            ticks: { color: muted, font: { family: 'JetBrains Mono' } }
                         },
                         y: {
                             position: 'left',
                             grid: { color: 'rgba(255, 255, 255, 0.03)' },
-                            ticks: { color: '#8b5cf6', font: { family: 'JetBrains Mono' } },
-                            title: { display: true, text: 'WPM', color: '#8b5cf6' }
+                            ticks: { color: accent, font: { family: 'JetBrains Mono' } },
+                            title: { display: true, text: 'WPM', color: accent }
                         },
                         y1: {
                             position: 'right',
                             grid: { display: false },
-                            ticks: { color: '#10b981', font: { family: 'JetBrains Mono' } },
-                            title: { display: true, text: 'Accuracy %', color: '#10b981' },
+                            ticks: { color: text, font: { family: 'JetBrains Mono' } },
+                            title: { display: true, text: 'Accuracy %', color: text },
                             min: 0,
                             max: 100
                         }
@@ -134,10 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 
                 data.forEach(test => {
                     if (test.timestamp) {
-                        // Ensure UTC string is parsed as UTC to get local timezone representation
-                        const utcString = test.timestamp.endsWith('Z') ? test.timestamp : test.timestamp + 'Z';
-                        const localDate = new Date(utcString);
-                        const dateStr = formatDate(localDate);
+                        const dateStr = formatDate(new Date(test.timestamp));
                         testCounts[dateStr] = (testCounts[dateStr] || 0) + 1;
                     }
                 });

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from app.core.extensions import db
 from app.core.models import User
+from app.core.validation import check_email, check_password, is_safe_redirect
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -17,6 +18,13 @@ def register():
         
         if not username or not email or not password:
             flash('All fields are required.', 'error')
+            return render_template('register.html')
+            
+        try:
+            check_email(email)
+            check_password(password)
+        except ValueError as e:
+            flash(str(e), 'error')
             return render_template('register.html')
             
         # Check existing user
@@ -66,13 +74,13 @@ def login():
             login_user(user, remember=remember)
             flash(f'Welcome back, {user.username}!', 'success')
             next_page = request.args.get('next')
-            return redirect(next_page if next_page else url_for('index.index'))
+            return redirect(next_page if is_safe_redirect(next_page) else url_for('index.index'))
         else:
             flash('Login failed. Please check your username/email and password.', 'error')
             
     return render_template('login.html')
 
-@auth_bp.route('/logout')
+@auth_bp.route('/logout', methods=['POST'])
 @login_required
 def logout():
     logout_user()

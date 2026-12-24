@@ -120,13 +120,11 @@
 .theme-accent-btn {
     background-color: var(--color-accent) !important;
     color: var(--color-bg) !important;
-    box-shadow: 0 4px 12px var(--color-accent-glow) !important;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 .theme-accent-btn:hover:not(:disabled) {
     filter: brightness(1.1) !important;
-    box-shadow: 0 6px 16px var(--color-accent-glow) !important;
 }
 
 .theme-accent-btn:active:not(:disabled) {

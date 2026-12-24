@@ -3,7 +3,8 @@ import time
 from flask import Blueprint, render_template, request, jsonify, current_app, url_for
 from flask_login import login_required, current_user, logout_user
 from app.core.extensions import db
-from app.core.models import User, TestResult
+from app.core.models import KeyDay, KeyStat, PracticeDay, TestResult, User
+from app.core.validation import MAX_AVATAR_BYTES, check_email, check_password, image_extension
 
 profile_bp = Blueprint('profile', __name__)
 
@@ -35,6 +36,10 @@ def update_profile():
     if 'email' in request.form:
         if not email:
             return jsonify({'status': 'error', 'message': 'Email address cannot be empty.'}), 400
+        try:
+            check_email(email)
+        except ValueError as e:
+            return jsonify({'status': 'error', 'message': str(e)}), 400
         existing_email = User.query.filter(User.email == email, User.id != current_user.id).first()
         if existing_email:
             return jsonify({'status': 'error', 'message': 'Email is already registered.'}), 400
@@ -68,6 +73,11 @@ def change_password():
         return jsonify({'status': 'error', 'message': 'New passwords do not match.'}), 400
         
     try:
+        check_password(new_password)
+    except ValueError as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 400
+        
+    try:
         current_user.set_password(new_password)
         db.session.commit()
         return jsonify({'status': 'success', 'message': 'Password updated successfully!'})
@@ -80,6 +90,8 @@ def change_password():
 def clear_history():
     try:
         TestResult.query.filter_by(user_id=current_user.id).delete()
+        for model in (KeyStat, KeyDay, PracticeDay):
+            model.query.filter_by(user_id=current_user.id).delete()
         current_user.started_tests = 0
         db.session.commit()
         return jsonify({'status': 'success', 'message': 'Typing stats history cleared successfully!'})
@@ -108,10 +120,6 @@ def delete_account():
         db.session.rollback()
         return jsonify({'status': 'error', 'message': f'An error occurred: {str(e)}'}), 500
 
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
 @profile_bp.route('/profile/avatar', methods=['POST'])
 @login_required
 def upload_avatar():
@@ -122,37 +130,40 @@ def upload_avatar():
     if file.filename == '':
         return jsonify({'status': 'error', 'message': 'No file was selected.'}), 400
         
-    if file and allowed_file(file.filename):
-        ext = file.filename.rsplit('.', 1)[1].lower()
-        filename = f"user_{current_user.id}_{int(time.time())}.{ext}"
+    data = file.read(MAX_AVATAR_BYTES + 1)
+    try:
+        ext = image_extension(data)
+    except ValueError as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 400
         
-        upload_folder = os.path.join(current_app.root_path, 'static', 'uploads', 'avatars')
-        os.makedirs(upload_folder, exist_ok=True)
-        
-        if current_user.avatar:
-            old_path = os.path.join(upload_folder, current_user.avatar)
-            if os.path.exists(old_path):
-                try:
-                    os.remove(old_path)
-                except Exception:
-                    pass
-                    
-        file.save(os.path.join(upload_folder, filename))
-        
-        try:
-            current_user.avatar = filename
-            db.session.commit()
-            return jsonify({
-                'status': 'success', 
-                'message': 'Profile picture updated successfully!',
-                'filename': filename,
-                'url': url_for('static', filename='uploads/avatars/' + filename)
-            })
-        except Exception as e:
-            db.session.rollback()
-            return jsonify({'status': 'error', 'message': f'Database error: {str(e)}'}), 500
-    else:
-        return jsonify({'status': 'error', 'message': 'Allowed image types are: png, jpg, jpeg, gif.'}), 400
+    filename = f"user_{current_user.id}_{int(time.time())}.{ext}"
+    
+    upload_folder = os.path.join(current_app.root_path, 'static', 'uploads', 'avatars')
+    os.makedirs(upload_folder, exist_ok=True)
+    
+    if current_user.avatar:
+        old_path = os.path.join(upload_folder, current_user.avatar)
+        if os.path.exists(old_path):
+            try:
+                os.remove(old_path)
+            except Exception:
+                pass
+                
+    with open(os.path.join(upload_folder, filename), 'wb') as f:
+        f.write(data)
+    
+    try:
+        current_user.avatar = filename
+        db.session.commit()
+        return jsonify({
+            'status': 'success', 
+            'message': 'Profile picture updated successfully!',
+            'filename': filename,
+            'url': url_for('static', filename='uploads/avatars/' + filename)
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': f'Database error: {str(e)}'}), 500
 
 @profile_bp.route('/profile/avatar/remove', methods=['POST'])
 @login_required
