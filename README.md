@@ -127,7 +127,7 @@ Open <http://127.0.0.1:5000>. The database is created the first time it runs.
 ### Tests
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r tests/requirements.txt
 python -m pytest
 node --test tests/js/scoring.test.js
 ```
