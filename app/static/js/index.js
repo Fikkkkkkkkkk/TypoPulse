@@ -14,7 +14,8 @@ let currentLetterIndex = 0;
 let correctCharsCount = 0;
 let incorrectCharsCount = 0;
 let totalKeysTyped = 0;
-let totalErrors = 0;
+let totalErrors = 0;       // Mistyped keystrokes, including ones later corrected
+let missedCharsCount = 0;  // Letters skipped in submitted words
 
 // State flags
 let isTestActive = false;
@@ -23,6 +24,7 @@ let isTestFinished = false;
 // Tracking statistics second by second for the Chart
 let secondStats = [];
 let secondsElapsed = 0;
+let testStartTime = 0; // performance.now() at the first keystroke
 let resultChartInstance = null;
 let visualizerOn = false;
 
@@ -181,16 +183,7 @@ function setupEventListeners() {
 
     // Restart controls
     restartBtn.addEventListener('click', resetTest);
-    resultRetryBtn.addEventListener('click', () => {
-        resultsCard.classList.add('hidden');
-        testCard.classList.remove('hidden');
-        resetTest();
-        setTimeout(() => {
-            updateModeSlider();
-            updateTimeSlider();
-            updateWordsSlider();
-        }, 50);
-    });
+    resultRetryBtn.addEventListener('click', resetTest);
 
     // Window resize - recalculate caret placement and slider positions
     window.addEventListener('resize', () => {
@@ -350,6 +343,18 @@ async function initTest() {
 function resetTest() {
     clearInterval(timerInterval);
     timerInterval = null;
+    
+    // Return from the results screen if it is showing
+    if (!resultsCard.classList.contains('hidden')) {
+        resultsCard.classList.add('hidden');
+        testCard.classList.remove('hidden');
+        setTimeout(() => {
+            updateModeSlider();
+            updateTimeSlider();
+            updateWordsSlider();
+        }, 50);
+    }
+    
     initTest();
 }
 
@@ -362,11 +367,13 @@ function resetStateVariables() {
     incorrectCharsCount = 0;
     totalKeysTyped = 0;
     totalErrors = 0;
+    missedCharsCount = 0;
     isTestActive = false;
     isTestFinished = false;
     secondStats = [];
     typedWords = [];
     secondsElapsed = 0;
+    testStartTime = 0;
     lastTypedValLength = 0;
 
     const visualizerEl = document.getElementById('keyboard-visualizer');
@@ -399,22 +406,37 @@ function resetStateVariables() {
 function renderWords() {
     wordsList.innerHTML = "";
     wordsList.appendChild(caret); // Re-insert globally referenced caret
-    words.forEach((wordText, wordIdx) => {
-        const wordSpan = document.createElement('span');
-        wordSpan.className = 'word';
-        wordSpan.id = `word-${wordIdx}`;
-        if (wordIdx === 0) wordSpan.classList.add('active');
-        
-        // Wrap every letter in a span
-        for (let i = 0; i < wordText.length; i++) {
-            const letterSpan = document.createElement('span');
-            letterSpan.className = 'letter';
-            if (wordIdx === 0 && i === 0) letterSpan.classList.add('active');
-            letterSpan.textContent = wordText[i];
-            wordSpan.appendChild(letterSpan);
-        }
-        wordsList.appendChild(wordSpan);
-    });
+    words.forEach(appendWord);
+}
+
+// Build one word block and add it to the end of the list
+function appendWord(wordText, wordIdx) {
+    const wordSpan = document.createElement('span');
+    wordSpan.className = 'word';
+    wordSpan.id = `word-${wordIdx}`;
+    if (wordIdx === 0) wordSpan.classList.add('active');
+    
+    // Wrap every letter in a span
+    for (let i = 0; i < wordText.length; i++) {
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'letter';
+        if (wordIdx === 0 && i === 0) letterSpan.classList.add('active');
+        letterSpan.textContent = wordText[i];
+        wordSpan.appendChild(letterSpan);
+    }
+    wordsList.appendChild(wordSpan);
+}
+
+// Keep timed tests supplied with words by reusing random ones already loaded
+function extendWordsIfNeeded() {
+    if (activeMode !== 'time' || words.length - currentWordIndex > 50) return;
+    
+    const pool = words.slice();
+    for (let i = 0; i < 50; i++) {
+        const word = pool[Math.floor(Math.random() * pool.length)];
+        words.push(word);
+        appendWord(word, words.length - 1);
+    }
 }
 
 // Position caret relative to letters
@@ -617,15 +639,14 @@ function submitWord() {
         if (span.classList.contains('correct')) {
             correctCharsCount++;
         } else if (span.classList.contains('incorrect')) {
-            incorrectCharsCount++;
-            totalErrors++;
+            incorrectCharsCount++; // Already in totalErrors since the keystroke
         }
     });
     
     // Accounts for missed letters in incomplete words
     if (typedVal.length < targetWord.length) {
         incorrectCharsCount += (targetWord.length - typedVal.length);
-        totalErrors += (targetWord.length - typedVal.length);
+        missedCharsCount += (targetWord.length - typedVal.length);
         activeWordSpan.classList.add('error-underline');
     } else if (!isWordCorrect) {
         activeWordSpan.classList.add('error-underline');
@@ -643,6 +664,7 @@ function submitWord() {
     
     // Shift to next word
     currentWordIndex++;
+    extendWordsIfNeeded();
     
     if (activeMode === 'words') {
         const wordsRemaining = Math.max(0, selectedWordsLimit - currentWordIndex);
@@ -678,6 +700,7 @@ function submitWord() {
 function recalculateTallies() {
     correctCharsCount = 0;
     incorrectCharsCount = 0;
+    missedCharsCount = 0;
     
     for (let i = 0; i < currentWordIndex; i++) {
         const targetWord = words[i];
@@ -697,6 +720,7 @@ function recalculateTallies() {
                 } else {
                     // Missed character
                     incorrectCharsCount++;
+                    missedCharsCount++;
                     wordCorrect = false;
                 }
             } else {
@@ -760,20 +784,18 @@ function goBackToPreviousWord() {
 
 // Calculate lines offset and scroll container smoothly
 function handleLineScrolling(nextWordEl) {
-    const containerTop = wordsContainer.offsetTop;
     const wordTop = nextWordEl.offsetTop;
     
-    // Scroll threshold (if word line is below first two lines)
-    if (wordTop > 40) {
-        // Adjust the viewport top offset
-        wordsList.style.transform = `translateY(-${wordTop - 8}px)`;
-        wordsList.style.transition = `transform 0.2s ease`;
-    }
+    // Lines below the first scroll to the top; the first line resets the scroll
+    const offset = wordTop > 40 ? wordTop - 8 : 0;
+    wordsList.style.transform = `translateY(-${offset}px)`;
+    wordsList.style.transition = `transform 0.2s ease`;
 }
 
 // Start test timer
 function startTimer() {
     isTestActive = true;
+    testStartTime = performance.now();
     document.body.classList.add('typing-active');
     instructionText.innerHTML = '<span class="text-brand-accent animate-pulse">Test running... Focus!</span>';
     
@@ -821,9 +843,15 @@ function startTimer() {
     }, 1000);
 }
 
+// Exact time since the first keystroke, in seconds
+function getElapsedSeconds() {
+    return (performance.now() - testStartTime) / 1000;
+}
+
 // Compute speed values dynamically
 function calculateLiveMetrics() {
-    const elapsedMinutes = (secondsElapsed || 1) / 60;
+    // Floor at 1s so the first few keystrokes don't show an absurd speed
+    const elapsedMinutes = Math.max(getElapsedSeconds(), 1) / 60;
     
     // Standard WPM = (Correct Characters / 5) / Time (min)
     // We estimate temporary current correct character based on DOM spans
@@ -853,6 +881,7 @@ function calculateLiveMetrics() {
 
 // End test, compute final scores, send payload, plot chart
 function endTest() {
+    const testDuration = activeMode === 'time' ? selectedTime : getElapsedSeconds();
     clearInterval(timerInterval);
     isTestFinished = true;
     document.body.classList.remove('typing-active');
@@ -867,10 +896,9 @@ function endTest() {
         incorrectCharsCount += incorrectLetters.length;
     }
     
-    const testDuration = activeMode === 'time' ? selectedTime : secondsElapsed;
-    const elapsedMinutes = (testDuration || 1) / 60;
+    const elapsedMinutes = testDuration / 60;
     const finalWpm = Math.round((correctCharsCount / 5) / elapsedMinutes);
-    const totalKeystrokesCount = correctCharsCount + totalErrors;
+    const totalKeystrokesCount = correctCharsCount + totalErrors + missedCharsCount;
     const finalAccuracy = totalKeystrokesCount > 0 ? Math.round((correctCharsCount / totalKeystrokesCount) * 100) : 100;
     const finalRawWpm = Math.round(((correctCharsCount + incorrectCharsCount) / 5) / elapsedMinutes);
     
@@ -921,7 +949,7 @@ function endTest() {
     document.getElementById('result-raw-wpm').textContent = finalRawWpm;
     document.getElementById('result-chars-ratio').textContent = `${correctCount}/${incorrectCount}/${extraCount}/${missedCount}`;
     document.getElementById('result-consistency').textContent = `${consistency}%`;
-    document.getElementById('result-time').textContent = `${testDuration}s`;
+    document.getElementById('result-time').textContent = activeMode === 'time' ? `${testDuration}s` : `${testDuration.toFixed(1)}s`;
     
     // Swap panels
     testCard.classList.add('hidden');
@@ -937,7 +965,7 @@ function endTest() {
     
     // Post to database
     const savedMode = activeMode === 'time' ? `time_${selectedTime}` : `words_${selectedWordsLimit}`;
-    saveResultToDB(finalWpm, finalAccuracy, testDuration, savedMode);
+    saveResultToDB(finalWpm, finalAccuracy, Math.max(1, Math.round(testDuration)), savedMode);
 }
 
 // AJAX post results
